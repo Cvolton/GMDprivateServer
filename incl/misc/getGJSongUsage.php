@@ -7,7 +7,7 @@ require_once "../lib/GJPCheck.php";
 $accountID = 0;
 if (isset($_POST["accountID"])) $accountID = GJPCheck::getAccountIDOrDie();
 
-$songID = ExploitPatch::remove($_POST["songID"] ?? "");
+$songID = ExploitPatch::number($_POST["songID"] ?? "");
 
 $visibility = "unlisted = 0";
 $params = [":songID" => $songID];

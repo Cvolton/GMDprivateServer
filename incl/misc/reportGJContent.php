@@ -8,7 +8,7 @@ $gs = new mainLib();
 
 $targetID = ExploitPatch::number($_POST["targetID"] ?? "");
 $type = ExploitPatch::number($_POST["type"] ?? "");
-$reasons = ExploitPatch::remove($_POST["reasons"] ?? "");
+$reasons = ExploitPatch::numbercolon($_POST["reasons"] ?? "");
 $extraID = ExploitPatch::number($_POST["messageID"] ?? "") ?: ExploitPatch::number($_POST["special"] ?? "");
 
 if (!$targetID) exit("-1");

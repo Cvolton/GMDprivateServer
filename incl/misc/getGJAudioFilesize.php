@@ -7,8 +7,8 @@ require_once "../../config/misc.php";
 
 $gs = new mainLib();
 
-$songIDs = ExploitPatch::remove($_POST["songIDs"] ?? "");
-$sfxIDs = ExploitPatch::remove($_POST["sfxIDs"] ?? "");
+$songIDs = ExploitPatch::numbercolon($_POST["songIDs"] ?? "");
+$sfxIDs = ExploitPatch::numbercolon($_POST["sfxIDs"] ?? "");
 
 $songIDs = array_values(array_filter(array_map("intval", explode(",", $songIDs)))) ?: [0];
 $sfxIDs = array_values(array_filter(array_map("intval", explode(",", $sfxIDs)))) ?: [0];
