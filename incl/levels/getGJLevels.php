@@ -8,7 +8,7 @@ require_once "../lib/mainLib.php";
 require_once "../lib/generateHash.php";
 $gs = new mainLib();
 // Initializing variables
-$lvlstring = $userstring = $songsstring = $suggestColumn = $suggestJoin = $str = $morejoins = "";
+$lvlstring = $userstring = $songsstring = $suggestColumn = $suggestJoin = $timelyColumn = $str = $morejoins = "";
 $lvlsmultistring = $epicParams = [];
 $order = "uploadDate";
 $orderenabled = $ordergauntlet = $isIDSearch = false;
@@ -196,11 +196,29 @@ switch($type){
 		if(!$ratedLevelsInSent) $params[] = "starStars = 0";
 		$order = 's.max_timestamp';
 		break;
+	case 32: // Daily safe, excluding the current daily level
+		$morejoins = "INNER JOIN dailyfeatures ON levels.levelID = dailyfeatures.levelID";
+		$params[] = "dailyfeatures.type = 0 AND timestamp < (SELECT MAX(timestamp) FROM dailyfeatures WHERE type = 0 AND timestamp < ".time().")";
+		$timelyColumn = ", dailyfeatures.feaID AS timelyID";
+		$order = "dailyfeatures.feaID";
+		break;
+	case 33: // Weekly safe, excluding the current weekly level
+		$morejoins = "INNER JOIN dailyfeatures ON levels.levelID = dailyfeatures.levelID";
+		$params[] = "dailyfeatures.type = 1 AND timestamp < (SELECT MAX(timestamp) FROM dailyfeatures WHERE type = 1 AND timestamp < ".time().")";
+		$timelyColumn = ", dailyfeatures.feaID + 100000 AS timelyID";
+		$order = "dailyfeatures.feaID";
+		break;
+	case 34: // Event safe, excluding the current event level
+		$morejoins = "INNER JOIN events ON levels.levelID = events.levelID";
+		$params[] = "events.duration < ".time();
+		$timelyColumn = ", events.feaID + 200000 AS timelyID";
+		$order = "events.feaID";
+		break;
 }
 // Actual query execution
 $querybase = "FROM levels LEFT JOIN songs ON levels.songID = songs.ID LEFT JOIN users ON levels.userID = users.userID $suggestJoin $morejoins";
 if(!empty($params)) $querybase .= " WHERE (" . implode(" ) AND ( ", $params) . ")";
-$query = "SELECT levels.*, songs.ID, songs.name, songs.authorID, songs.authorName, songs.size, songs.isDisabled, songs.download, users.userName, users.extID, users.clan$suggestColumn $querybase";
+$query = "SELECT levels.*, songs.ID, songs.name, songs.authorID, songs.authorName, songs.size, songs.isDisabled, songs.download, users.userName, users.extID, users.clan$suggestColumn$timelyColumn $querybase";
 if($order) $query .= "ORDER BY $order ".($ordergauntlet ? 'ASC' : 'DESC');
 $query .= " LIMIT 10 OFFSET $offset";
 $countquery = "SELECT count(*) $querybase";
@@ -226,7 +244,7 @@ foreach($result as &$level1) {
 	$songIDs = array_values(array_filter(array_map("intval", [$level1["songID"]] + explode(",", $level1["songIDs"])))) ?: [0];
 	$sfxIDs = array_values(array_filter(array_map("intval", explode(",", $level1["sfxIDs"])))) ?: [0];
 	$songSize = $gs->getTotalAudioFilesize($songIDs, $sfxIDs);
-	$lvlstring .= "1:".$level1["levelID"].":2:".ExploitPatch::translit($level1["levelName"]).":5:".$level1["levelVersion"].":6:".$level1["userID"].":8:10:9:".$level1["starDifficulty"].":10:".$level1["downloads"].":12:".$level1["audioTrack"].":13:".$level1["gameVersion"].":14:".$likes.":17:".$level1["starDemon"].":43:".$level1["starDemonDiff"].":25:".$level1["starAuto"].":18:".$level1["starStars"].":19:".$level1["starFeatured"].":42:".$level1["starEpic"].":45:".$level1["objects"].":3:".$level1["levelDesc"].":15:".$level1["levelLength"].":30:".$level1["original"].":31:".$level1['twoPlayer'].":37:".$level1["coins"].":38:".$level1["starCoins"].":39:".$level1["requestedStars"].":46:1:47:2:40:".$level1["isLDM"].":35:".$level1["songID"].":54:".$songSize.":62:".$level1["uploadDate"].":63:".$level1["updateDate"]."|";
+	$lvlstring .= "1:".$level1["levelID"].":2:".ExploitPatch::translit($level1["levelName"]).":5:".$level1["levelVersion"].":6:".$level1["userID"].":8:10:9:".$level1["starDifficulty"].":10:".$level1["downloads"].":12:".$level1["audioTrack"].":13:".$level1["gameVersion"].":14:".$likes.":17:".$level1["starDemon"].":43:".$level1["starDemonDiff"].":25:".$level1["starAuto"].":18:".$level1["starStars"].":19:".$level1["starFeatured"].":42:".$level1["starEpic"].":45:".$level1["objects"].":3:".$level1["levelDesc"].":15:".$level1["levelLength"].":30:".$level1["original"].":31:".$level1['twoPlayer'].":37:".$level1["coins"].":38:".$level1["starCoins"].":39:".$level1["requestedStars"].":46:1:47:2:40:".$level1["isLDM"].":35:".$level1["songID"].":54:".$songSize.":62:".$level1["uploadDate"].":63:".$level1["updateDate"].":65:".$level1["timelyID"]."|";
 	if($level1["songID"] != 0) {
 		$song = $gs->getSongString($level1);
 		if($song) $songsstring .= $song . "~:~";
