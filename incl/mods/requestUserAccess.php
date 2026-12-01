@@ -1,17 +1,20 @@
 <?php
 chdir(dirname(__FILE__));
-require_once "../lib/GJPCheck.php";
-require_once "../lib/exploitPatch.php";
 require_once "../lib/mainLib.php";
+require_once "../lib/GJPCheck.php";
+
 $gs = new mainLib();
 
 $accountID = GJPCheck::getAccountIDOrDie();
 
-if($gs->getMaxValuePermission($accountID,"actionRequestMod") >= 1) {
-	$permState = $gs->getMaxValuePermission($accountID,"modBadgeLevel");	   
-	if($permState >= 2) exit("2");
-	
-	exit((string)$permState); 
+if($gs->getMaxValuePermission($accountID, "actionRequestMod")) {
+	$badge = (int)$gs->getMaxValuePermission($accountID, "modBadgeLevel");
+	if ($badge > 0) {
+		if ($badge === 3)
+			exit("99");
+
+		exit((string)$badge);
+	}
 }
 
 exit("-1");
