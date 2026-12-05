@@ -478,6 +478,12 @@ if(!$installed) {
 			 `updateDate` int(11) NOT NULL DEFAULT 0,
 			 PRIMARY KEY (`soundID`)
 			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
+		$check = $db->query("SHOW COLUMNS FROM `comments` LIKE 'cType'");
+			$exist = $check->fetchAll();
+			if(empty($exist)) $db->query("ALTER TABLE `comments` ADD `cType` INT(11) NOT NULL DEFAULT 0 AFTER `commentID`");
+		$check = $db->query("SHOW COLUMNS FROM `roles` LIKE 'actionModNotes'");
+			$exist = $check->fetchAll();
+			if(empty($exist)) $db->query("ALTER TABLE `roles` ADD `actionModNotes` INT(11) NOT NULL DEFAULT 0 AFTER `actionDeleteComment`");
 	$lines = file($dbPath.'config/dashboard.php');
 	$first_line = $lines[2];
 	$lines = array_slice($lines, 1 + 2);

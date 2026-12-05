@@ -16,6 +16,13 @@ $gameVersion = isset($_POST['gameVersion']) ? ExploitPatch::number($_POST["gameV
 $mode = isset($_POST["mode"]) ? ExploitPatch::number($_POST["mode"]) : 0;
 $count = (isset($_POST["count"]) AND is_numeric($_POST["count"])) ? ExploitPatch::number($_POST["count"]) : 10;
 $page = isset($_POST['page']) ? ExploitPatch::remove($_POST["page"]) : 0;
+$cType = !empty($_POST['cType']) ? ExploitPatch::number($_POST['cType']) : 0;
+if(!in_array($cType, [0, 6, 7, 8])) exit("-1");
+if(in_array($cType, [7, 8])) {
+	$accountID = GJPCheck::getAccountIDOrDie();
+	if (!$gs->checkPermission($accountID, "actionModNotes"))
+		exit("-1");
+}
 
 $commentpage = $page*$count;
 
@@ -27,15 +34,31 @@ if(isset($_POST['levelID'])) {
 	$filterToFilter = '';
 	$displayLevelID = false;
 	$filterID = ExploitPatch::numbercolon($_POST["levelID"]);
-	if($_POST["levelID"] > 0) {
-		$levelExists = $db->prepare("SELECT COUNT(*) FROM levels WHERE levelID = :levelID");
-		$levelExists->execute([':levelID' => $filterID]);
-	} else {
-		$levelExists = $db->prepare("SELECT COUNT(*) FROM lists WHERE listID = :levelID");
-		$levelExists->execute([':levelID' => ExploitPatch::number($filterID)]);
+	switch($cType) {
+		case 6:
+			$levelExists = $db->prepare("SELECT 1 FROM soundpacks WHERE soundID = :levelID");
+			$levelExists->execute([':levelID' => ExploitPatch::number($filterID)]);
+			break;
+		case 7:
+			$levelExists = $db->prepare("SELECT 1 FROM levels WHERE levelID = :levelID");
+			$levelExists->execute([':levelID' => ExploitPatch::number($filterID)]);
+			break;
+		case 8:
+			$levelExists = $db->prepare("SELECT 1 FROM accounts WHERE accountID = :levelID");
+			$levelExists->execute([':levelID' => ExploitPatch::number($filterID)]);
+			break;
+		default:
+			if($_POST["levelID"] > 0) {
+				$levelExists = $db->prepare("SELECT 1 FROM levels WHERE levelID = :levelID");
+				$levelExists->execute([':levelID' => $filterID]);
+			} else {
+				$levelExists = $db->prepare("SELECT 1 FROM lists WHERE listID = :levelID");
+				$levelExists->execute([':levelID' => ExploitPatch::number($filterID)]);
+			}
 	}
-	if($levelExists->fetchColumn() == 0) exit("-2"); // Don't return comments from nonexistent levels
+	if(!$levelExists->fetchColumn()) exit("-2");
 	$userListJoin = "";
+	$userListWhere = "AND comments.cType = :cType";
 } elseif(isset($_POST['userID'])) {
 	$filterColumn = 'userID';
 	$filterToFilter = 'comments.';
@@ -43,7 +66,8 @@ if(isset($_POST['levelID'])) {
 	$filterID = ExploitPatch::number($_POST["userID"]);
 	$userListColumns = ", levels.unlisted";
 	$userListJoin = " LEFT JOIN levels ON comments.levelID = levels.levelID LEFT JOIN lists ON (comments.levelID * -1) = lists.listID";
-	$userListWhere = "AND (levels.unlisted = 0 OR lists.unlisted = 0)";
+	$cType = 0;
+	$userListWhere = "AND (levels.unlisted = 0 OR lists.unlisted = 0) AND comments.cType = :cType";
 	$accountID = !empty($_POST['accountID']) ? GJPCheck::getAccountIDOrDie() : 0;
 	$targetAccountID = $gs->getExtID($filterID);
 	$cS = $db->prepare("SELECT cS FROM accounts WHERE accountID = :targetAccountID");
@@ -54,13 +78,13 @@ if(isset($_POST['levelID'])) {
 
 $countquery = "SELECT count(*) FROM comments {$userListJoin} WHERE ${filterToFilter}${filterColumn} = :filterID {$userListWhere}";
 $countquery = $db->prepare($countquery);
-$countquery->execute([':filterID' => $filterID]);
+$countquery->execute([':filterID' => $filterID, ':cType' => $cType]);
 $commentcount = $countquery->fetchColumn();
 if($commentcount == 0) exit("-2");
 
 $query = "SELECT comments.levelID, comments.commentID, comments.timestamp, comments.comment, comments.userID, comments.likes, comments.isSpam, comments.percent, users.userName, users.clan, users.icon, users.color1, users.color2, users.iconType, users.special, users.extID FROM comments LEFT JOIN users ON comments.userID = users.userID {$userListJoin} WHERE comments.${filterColumn} = :filterID {$userListWhere} ORDER BY comments.${modeColumn} DESC LIMIT ${count} OFFSET ${commentpage}";
 $query = $db->prepare($query);
-$query->execute([':filterID' => $filterID]);
+$query->execute([':filterID' => $filterID, ':cType' => $cType]);
 $result = $query->fetchAll();
 $visiblecount = $query->rowCount();
 

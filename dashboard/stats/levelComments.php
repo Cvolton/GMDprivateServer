@@ -39,12 +39,12 @@ if(empty($level)) die($dl->printSong('<div class="form">
 if($_SESSION['accountID'] != 0) {
 	if(isset($_POST['deleteCommentID'])) {
 		$commentID = ExploitPatch::number($_POST['deleteCommentID']);
-		$query = $db->prepare("SELECT * FROM comments WHERE commentID = :deleteCommentID");
+		$query = $db->prepare("SELECT * FROM comments WHERE commentID = :deleteCommentID AND cType = 0");
 		$query->execute([':deleteCommentID' => $commentID]);
 		$comment = $query->fetch();
 		$creatorAccID = $gs->getExtID($comment['userID']);
 		if($comment && ($commentDeleteCheck || $_SESSION['accountID'] == $creatorAccID)) {
-			$query = $db->prepare("DELETE FROM comments WHERE commentID = :deleteCommentID");
+			$query = $db->prepare("DELETE FROM comments WHERE commentID = :deleteCommentID AND cType = 0");
 			$query->execute([':deleteCommentID' => $commentID]);
 			$gs->logAction($_SESSION['accountID'], 13, $comment['userName'], $comment['comment'], $creatorAccID, $commentID, ($comment['likes'] - $comment['dislikes']), $comment['levelID']);
 		}
@@ -57,14 +57,14 @@ if($_SESSION['accountID'] != 0) {
 			elseif($commentText) {
 				$commentText = ExploitPatch::url_base64_encode($commentText);
 				$userName = $gs->getAccountName($_SESSION['accountID']);
-				$query = $db->prepare("INSERT INTO comments (userName, comment, levelID, userID, timeStamp, percent) VALUES (:userName, :comment, :levelID, :userID, :uploadDate, :percent)");
+				$query = $db->prepare("INSERT INTO comments (userName, comment, levelID, userID, cType, timeStamp, percent) VALUES (:userName, :comment, :levelID, :userID, 0, :uploadDate, :percent)");
 				$query->execute([':userName' => $userName, ':comment' => $commentText, ':levelID' => $levelID, ':userID' => $gs->getUserID($_SESSION['accountID'], $userName), ':uploadDate' => time(), ':percent' => 0]);
 				$gs->logAction($_SESSION['accountID'], 15, $userName, $commentText, $db->lastInsertId(), $levelID);
 			}
 		} else $alertText = $dl->getLocalizedString('commentingIsDisabled');
 	}
 }
-$query = $db->prepare("SELECT * FROM comments WHERE levelID = :levelID ORDER BY timestamp DESC LIMIT 10 OFFSET $page");
+$query = $db->prepare("SELECT * FROM comments WHERE levelID = :levelID AND cType = 0 ORDER BY timestamp DESC LIMIT 10 OFFSET $page");
 $query->execute([':levelID' => $levelID]);
 $result = $query->fetchAll();
 if(isset($_SERVER["HTTP_REFERER"])) $back = '<form style="display: contents;" method="post" action="'.$_SERVER["HTTP_REFERER"].'">
@@ -102,7 +102,7 @@ $pagel = '<div class="form new-form twice-form">
 	bottom row
 */
 //getting count
-$query = $db->prepare("SELECT count(*) FROM comments WHERE levelID = :levelID");
+$query = $db->prepare("SELECT count(*) FROM comments WHERE levelID = :levelID AND cType = 0");
 $query->execute([':levelID' => $levelID]);
 $packcount = $query->fetchColumn();
 $pagecount = ceil($packcount / 10);

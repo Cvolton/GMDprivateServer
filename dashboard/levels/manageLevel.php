@@ -32,7 +32,7 @@ if(empty($level)) die($dl->printSong('<div class="form">
 </div>', 'browse'));
 if(isset($_GET['deleteLevel'])) {
 	if($_POST['yesIAmSure'] == 1) {
-		$query = $db->prepare("DELETE FROM comments WHERE levelID = :levelID");
+		$query = $db->prepare("DELETE FROM comments WHERE levelID = :levelID AND cType = 0");
 		$query->execute([':levelID' => $levelID]);
 		$query = $db->prepare("DELETE from levels WHERE levelID = :levelID LIMIT 1");
 		$query->execute([':levelID' => $levelID]);

@@ -20,7 +20,7 @@ $getLevelData = $query->fetch();
 
 if(!$getLevelData) exit("-1");
 
-$query = $db->prepare("DELETE FROM comments WHERE levelID = :levelID");
+$query = $db->prepare("DELETE FROM comments WHERE levelID = :levelID AND cType = 0");
 $query->execute([':levelID' => $levelID]);
 $query = $db->prepare("DELETE FROM levels WHERE levelID = :levelID AND userID = :userID LIMIT 1");
 $query->execute([':levelID' => $levelID, ':userID' => $userID]);

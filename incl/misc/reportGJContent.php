@@ -30,7 +30,7 @@ switch ($type) {
         $exists = $query->fetchColumn();
         break;
     case 3: // level/list comment
-        $query = $db->prepare("SELECT 1 FROM comments WHERE commentID = :targetID");
+        $query = $db->prepare("SELECT 1 FROM comments WHERE commentID = :targetID AND cType = 0");
         $query->execute([":targetID" => $targetID]);
         $exists = $query->fetchColumn();
         break;
@@ -82,7 +82,7 @@ foreach ($reasonsArray as $reason) {
 if ($extraID) {
     switch ($type) {
         case 3: // level ID
-            $query = $db->prepare("SELECT 1 FROM comments WHERE commentID = :targetID AND levelID = :extraID");
+            $query = $db->prepare("SELECT 1 FROM comments WHERE commentID = :targetID AND levelID = :extraID AND cType = 0");
             $query->execute([":targetID" => $targetID, ":extraID" => $extraID]);
             $exists = $query->fetchColumn();
             break;
