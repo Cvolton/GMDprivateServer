@@ -15,6 +15,9 @@ $gs = new mainLib();
 $userName = ExploitPatch::charclean($_POST["userName"]);
 $password = !empty($_POST["password"]) ? $_POST["password"] : "";
 $saveData = ExploitPatch::remove($_POST["saveData"]);
+$gameVersion = !empty($_POST["gameVersion"]) ? ExploitPatch::number($_POST["gameVersion"]) : 0;
+$binaryVersion = !empty($_POST["binaryVersion"]) ? ExploitPatch::number($_POST["binaryVersion"]) : 0;
+$displayNewCodes = $gameVersion >= 22 && $binaryVersion >= 51;
 
 if(empty($_POST["accountID"])) {
 	$query = $db->prepare("SELECT accountID FROM accounts WHERE userName = :userName");
@@ -22,7 +25,7 @@ if(empty($_POST["accountID"])) {
 	$accountID = $query->fetchColumn();
 } else $accountID = ExploitPatch::number($_POST["accountID"]);
 
-if(!is_numeric($accountID)) exit("-1");
+if(!is_numeric($accountID)) exit($displayNewCodes ? "-5" : "-1");
 
 $pass = 0;
 if(!empty($_POST["password"])) $pass = GeneratePass::isValid($accountID, $_POST["password"]);
@@ -38,9 +41,10 @@ if($pass == 1) {
 	$lvls = explode("</s>",$lvls)[0] ?? 0;
 	$saveData = str_replace("<k>GJA_002</k><s>".$password."</s>", "<k>GJA_002</k><s>password</s>", $saveData);
 	$saveData = gzencode($saveData);
+	if($saveData === false) exit($displayNewCodes ? "-6" : "-1");
 	$saveData = ExploitPatch::url_base64_encode($saveData);
 	$saveData = $saveData . ";" . $saveDataArr[1];
-	file_put_contents("../data/accounts/$accountID",$saveData);
+	if(file_put_contents("../data/accounts/$accountID",$saveData) === false) exit($displayNewCodes ? "-6" : "-1");
 	file_put_contents("../data/accounts/keys/$accountID","");
 	$query = $db->prepare("UPDATE `users` SET `orbs` = :orbs, `completedLvls` = :lvls WHERE extID = :extID");
 	$query->execute([':orbs' => $orbs, ':extID' => $accountID, ':lvls' => $lvls]);
@@ -48,6 +52,6 @@ if($pass == 1) {
 	echo "1";
 } else {
 	$gs->logAction($accountID, 7, $userName, strlen($saveData));
-	echo "-1";
+	echo $displayNewCodes ? "-2" : "-1";
 }
 ?>
