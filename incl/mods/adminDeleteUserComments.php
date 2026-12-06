@@ -41,5 +41,5 @@ $gs->logAction($accountID, $type);
 exit((string)$query->rowCount());
 
 
-// echo "-1";
+echo "-1";
 ?>
