@@ -484,6 +484,20 @@ if(!$installed) {
 		$check = $db->query("SHOW COLUMNS FROM `roles` LIKE 'actionModNotes'");
 			$exist = $check->fetchAll();
 			if(empty($exist)) $db->query("ALTER TABLE `roles` ADD `actionModNotes` INT(11) NOT NULL DEFAULT 0 AFTER `actionDeleteComment`");
+		$check = $db->query("SHOW TABLES LIKE 'deathdata'");
+			$exist = $check->fetchAll();
+			if(empty($exist)) $db->query("CREATE TABLE `deathdata` (
+			 `deathID` int(11) NOT NULL AUTO_INCREMENT,
+			 `levelID` int(11) NOT NULL DEFAULT 0,
+			 `levelVersion` int(11) NOT NULL DEFAULT 0,
+			 `deathMarkers` mediumtext NOT NULL DEFAULT '',
+			 `percentages` mediumtext NOT NULL DEFAULT '',
+			 `completions` int(11) NOT NULL DEFAULT 0,
+			 `accountID` int(11) NOT NULL DEFAULT 0,
+			 `uploadDate` int(11) NOT NULL DEFAULT 0,
+			 `updateDate` int(11) NOT NULL DEFAULT 0,
+			 PRIMARY KEY (`deathID`)
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
 	$lines = file($dbPath.'config/dashboard.php');
 	$first_line = $lines[2];
 	$lines = array_slice($lines, 1 + 2);
