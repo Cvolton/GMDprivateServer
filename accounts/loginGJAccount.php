@@ -9,7 +9,7 @@ $ip = $gs->getIP();
 $udid = ExploitPatch::remove($_POST["udid"]);
 $userName = ExploitPatch::remove($_POST["userName"]);
 //registering
-$query = $db->prepare("SELECT accountID FROM accounts WHERE userName LIKE :userName");
+$query = $db->prepare("SELECT accountID FROM accounts WHERE userName = :userName");
 $query->execute([':userName' => $userName]);
 if($query->rowCount() == 0){
 	exit("-1");
@@ -43,8 +43,10 @@ if ($pass == 1) { //success
 		$query2 = $db->prepare("SELECT userID FROM users WHERE extID = :udid");
 		$query2->execute([':udid' => $udid]);
 		$usrid2 = $query2->fetchColumn();
-		$query2 = $db->prepare("UPDATE levels SET userID = :userID, extID = :extID WHERE userID = :usrid2");
-		$query2->execute([':userID' => $userID, ':extID' => $id, ':usrid2' => $usrid2]);	
+		if($query2->rowCount() > 0 && $usrid2){
+			$query2 = $db->prepare("UPDATE levels SET userID = :userID, extID = :extID WHERE userID = :usrid2");
+			$query2->execute([':userID' => $userID, ':extID' => $id, ':usrid2' => $usrid2]);
+		}
 	}
 }elseif ($pass == -1){ //failure
 	echo -12;
