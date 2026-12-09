@@ -61,7 +61,7 @@ $query = $db->prepare("SELECT stars,coins,demons,userCoins,diamonds,moons FROM u
 $query->execute([':userID' => $userID]);
 $old = $query->fetch();
 
-if(!empty($dinfo)) {
+if(!empty($dinfo) && preg_match('/^[0-9]+(,[0-9]+)*$/', $dinfo)) {
 	$demonsCount = $db->prepare("SELECT IFNULL(easyNormal, 0) as easyNormal,
 	IFNULL(mediumNormal, 0) as mediumNormal,
 	IFNULL(hardNormal, 0) as hardNormal,

@@ -4,7 +4,7 @@ chdir(dirname(__FILE__));
 include "../lib/connection.php";
 require_once "../lib/exploitPatch.php";
 require "../lib/generateHash.php";
-$page = ExploitPatch::remove($_POST["page"]);
+$page = isset($_POST["page"]) ? (int)ExploitPatch::number($_POST["page"]) : 0;
 $packpage = $page*10;
 $mappackstring = "";
 $lvlsmultistring = "";

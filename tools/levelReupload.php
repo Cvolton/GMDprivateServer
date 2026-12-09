@@ -23,11 +23,15 @@ if(!empty($_POST["levelid"])){
 	$levelID = $_POST["levelid"];
 	$levelID = preg_replace("/[^0-9]/", '', $levelID);
 	$url = $_POST["server"];
+	if(!ExploitPatch::isSafePublicUrl($url)){
+		exit("Invalid server URL.");
+	}
 	$post = ['gameVersion' => '22', 'binaryVersion' => '37', 'gdw' => '0', 'levelID' => $levelID, 'secret' => 'Wmfd2893gb7', 'inc' => '0', 'extras' => '0'];
 	$ch = curl_init($url);
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 	curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
 	curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
 	$result = curl_exec($ch);
 	curl_close($ch);
 	if($result == "" OR $result == "-1" OR $result == "No no no"){
@@ -53,9 +57,9 @@ if(!empty($_POST["levelid"])){
 			$x++;
 		}
 		//echo $result;
-		if($_POST["debug"] == 1){
-			echo "<br>".$result . "<br>";
-			var_dump($levelarray);
+		if(!empty($_POST["debug"]) && $_POST["debug"] == 1){
+			echo "<br>".htmlspecialchars($result, ENT_QUOTES) . "<br>";
+			echo "<pre>".htmlspecialchars(print_r($levelarray, true), ENT_QUOTES)."</pre>";
 		}
 		if($levelarray["a4"] == ""){
 			echo "An error has occured.<br>Error code: ".htmlspecialchars($result,ENT_QUOTES);

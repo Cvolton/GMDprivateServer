@@ -12,6 +12,7 @@ require "../lib/generateHash.php";
 $lvlstring = ""; $userstring = ""; $songsstring = ""; $lvlsmultistring = []; $epicParams = []; $str = ""; $order = "uploadDate";
 $orderenabled = true; $ordergauntlet = false; $isIDSearch = false;
 $params = array("unlisted = 0");
+$queryParams = [];
 $morejoins = "";
 $sug = "";
 $sugg = "";
@@ -56,10 +57,13 @@ if(!empty($_POST["coins"]) AND $_POST["coins"]==1){
 }
 if(!empty($_POST["uncompleted"]) AND $_POST["uncompleted"]==1){
 	$completedLevels = ExploitPatch::numbercolon($_POST["completedLevels"]);
-	$params[] = "NOT levelID IN ($completedLevels)";
+	if(preg_match('/^-?[0-9]+(,-?[0-9]+)*$/', $completedLevels)){
+		$params[] = "NOT levelID IN ($completedLevels)";
+	}
 }
 if(!empty($_POST["onlyCompleted"]) AND $_POST["onlyCompleted"]==1){
 	$completedLevels = ExploitPatch::numbercolon($_POST["completedLevels"]);
+	if(!preg_match('/^-?[0-9]+(,-?[0-9]+)*$/', $completedLevels)) exit("-1");
 	$params[] = "levelID IN ($completedLevels)";
 }
 if(!empty($_POST["song"])){
@@ -97,7 +101,7 @@ if(isset($_POST["len"])) {
 }else{
 	$len = "-";
 }
-if($len != "-"){
+if($len != "-" AND preg_match('/^[0-9]+(,[0-9]+)*$/', $len)){
 	$params[] = "levelLength IN ($len)";
 }
 if(!empty($_POST["featured"])) $epicParams[] = "starFeatured = 1";
@@ -145,7 +149,7 @@ switch($diff){
 	case "-";
 		break;
 	default:
-		if($diff){
+		if($diff AND preg_match('/^[0-9]+(,[0-9]+)*$/', $diff)){
 			$diff = str_replace(",", "0,", $diff) . "0";
 			$params[] = "starDifficulty IN ($diff) AND starAuto = '0' AND starDemon = '0'";
 		}
@@ -173,7 +177,8 @@ switch($type){
 				$params = array("levelID = '$str'");
 				$isIDSearch = true;
 			}else{
-				$params[] = "levelName LIKE '%$str%'";
+				$params[] = "levelName LIKE :str";
+				$queryParams[':str'] = "%$str%";
 			}
 		}
 		break;
@@ -218,11 +223,13 @@ switch($type){
 		break;
 	case 12: //FOLLOWED
 		$followed = ExploitPatch::numbercolon($_POST["followed"]);
+		if(!preg_match('/^-?[0-9]+(,-?[0-9]+)*$/', $followed)) exit("-1");
 		$params[] = "users.extID IN ($followed)";
 		break;
 	case 13: //FRIENDS
 		$accountID = GJPCheck::getAccountIDOrDie();
 		$peoplearray = $gs->getFriends($accountID);
+		if(empty($peoplearray)) exit("-1");
 		$whereor = implode(",", $peoplearray);
 		$params[] = "users.extID IN ($whereor)";
 		break;
@@ -280,10 +287,10 @@ $query .= " LIMIT $maxLevels OFFSET $offset";
 $countquery = "SELECT count(*) $querybase";
 //echo $query;
 $query = $db->prepare($query);
-$query->execute();
+$query->execute($queryParams);
 //echo $countquery;
 $countquery = $db->prepare($countquery);
-$countquery->execute();
+$countquery->execute($queryParams);
 $totallvlcount = $countquery->fetchColumn();
 $result = $query->fetchAll();
 $levelcount = $query->rowCount();

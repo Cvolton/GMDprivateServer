@@ -1,7 +1,7 @@
 <?php
 //error_reporting(0);
-if($_GET["page"] > 0){
-	$page = $_GET["page"] - 1;
+if(isset($_GET["page"]) && is_numeric($_GET["page"]) && (int)$_GET["page"] > 0){
+	$page = (int)$_GET["page"] - 1;
 }else{
 	$page = 0;
 }
@@ -14,7 +14,7 @@ $query->execute();
 $result = $query->fetchAll();
 foreach($result as &$song){
 	$name = str_replace("*", "", $song["name"]);
-	$name = str_replace("_", " ", $song["name"]);
+	$name = str_replace("_", " ", $name);
 	echo "**".$song["ID"]." : **".$name."\r\n";
 }
 ?>

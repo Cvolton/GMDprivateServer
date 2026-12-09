@@ -11,6 +11,7 @@ require "../lib/generateHash.php";
 //initializing variables
 $lvlstring = ""; $userstring = ""; $songsstring = ""; $lvlsmultistring = []; $str = ""; $order = "uploadDate";
 $morejoins = "";
+$queryParams = [];
 
 if(!empty($_POST["type"])){
 	$type = ExploitPatch::number($_POST["type"]);
@@ -48,7 +49,7 @@ switch($diff){
 	case "-";
 		break;
 	default:
-		if($diff){
+		if($diff AND preg_match('/^-?[0-9]+(,-?[0-9]+)*$/', $diff)){
 			$params[] = "starDifficulty IN ($diff)";
 		}
 		break;
@@ -70,7 +71,8 @@ switch($type){
 			if(is_numeric($str)){
 				$params = array("listID = '$str'");
 			}else{
-				$params[] = "listName LIKE '%$str%'";
+				$params[] = "listName LIKE :str";
+				$queryParams[':str'] = "%$str%";
 			}
 		}
 		break;
@@ -88,6 +90,7 @@ switch($type){
 		$order = "uploadDate";
 		break;
 	case 5:
+		if(!is_numeric($str)) exit("-1");
 		$params[] = "lists.accountID = '$str'";
 		break;
 	case 6: // TOP LISTS
@@ -101,12 +104,13 @@ switch($type){
 		break;
 	case 12: //FOLLOWED
 		$followed = ExploitPatch::numbercolon($_POST["followed"]);
-		if(empty($followed)) $followed = 0; // No SQL syntax error today
+		if(!preg_match('/^-?[0-9]+(,-?[0-9]+)*$/', $followed)) exit("-1");
 		$params[] = "lists.accountID IN ($followed)";
 		break;
 	case 13: //FRIENDS
 		$accountID = GJPCheck::getAccountIDOrDie();
 		$peoplearray = $gs->getFriends($accountID);
+		if(empty($peoplearray)) exit("-1");
 		$whereor = implode(",", $peoplearray);
 		$params[] = "lists.accountID IN ($whereor)";
 		break;
@@ -131,10 +135,10 @@ $query .= " LIMIT 10 OFFSET $offset";
 $countquery = "SELECT count(*) $querybase";
 //echo $query;
 $query = $db->prepare($query);
-$query->execute();
+$query->execute($queryParams);
 //echo $countquery;
 $countquery = $db->prepare($countquery);
-$countquery->execute();
+$countquery->execute($queryParams);
 $totallvlcount = $countquery->fetchColumn();
 $result = $query->fetchAll();
 $levelcount = $query->rowCount();

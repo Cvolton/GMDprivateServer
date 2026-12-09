@@ -10,13 +10,17 @@ if(empty($_POST["toAccountID"])){
 }
 $accountID = GJPCheck::getAccountIDOrDie();
 $toAccountID = ExploitPatch::number($_POST["toAccountID"]);
-if ($toAccountID == $accountID) {
+if (empty($toAccountID) || $toAccountID == $accountID) {
 	exit("-1");
 }
 $comment = ExploitPatch::remove($_POST["comment"]);
 $uploadDate = time();
-$blocked = $db->query("SELECT ID FROM `blocks` WHERE person1 = $toAccountID AND person2 = $accountID")->fetchAll(PDO::FETCH_COLUMN);
-$frSOnly = $db->query("SELECT frS FROM `accounts` WHERE accountID = $toAccountID AND frS = 1")->fetchAll(PDO::FETCH_COLUMN);
+$query = $db->prepare("SELECT ID FROM `blocks` WHERE person1 = :toAccountID AND person2 = :accountID");
+$query->execute([':toAccountID' => $toAccountID, ':accountID' => $accountID]);
+$blocked = $query->fetchAll(PDO::FETCH_COLUMN);
+$query = $db->prepare("SELECT frS FROM `accounts` WHERE accountID = :toAccountID AND frS = 1");
+$query->execute([':toAccountID' => $toAccountID]);
+$frSOnly = $query->fetchAll(PDO::FETCH_COLUMN);
 $query = $db->prepare("SELECT count(*) FROM friendreqs WHERE (accountID=:accountID AND toAccountID=:toAccountID) OR (toAccountID=:accountID AND accountID=:toAccountID)");
 $query->execute([':accountID' => $accountID, ':toAccountID' => $toAccountID]);
 if($query->fetchColumn() == 0 and empty($blocked[0]) and empty($frSOnly[0])){

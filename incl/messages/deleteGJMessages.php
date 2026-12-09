@@ -9,6 +9,7 @@ if(isset($_POST['messageID'])){$messageID = ExploitPatch::remove($_POST["message
 $accountID = GJPCheck::getAccountIDOrDie();
 if(isset($_POST['messages'])){
 	$messages = ExploitPatch::numbercolon($_POST["messages"]);
+	if(!preg_match('/^[0-9]+(,[0-9]+)*$/', $messages)) exit("-1");
 	$query = $db->prepare("DELETE FROM messages WHERE messageID IN (".$messages.") AND accID=:accountID LIMIT 10");
 	$query->execute([':accountID' => $accountID]);
 	$query = $db->prepare("DELETE FROM messages WHERE messageID IN (".$messages.") AND toAccountID=:accountID LIMIT 10");

@@ -9,9 +9,9 @@ if(!isset($_SESSION["accountID"]) OR $_SESSION["accountID"] == 0){
 	header("Location: ../login/login.php");
 	exit();
 }
-if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND $_GET["page"] > 0){
-	$page = ($_GET["page"] - 1) * 10;
-	$actualpage = $_GET["page"];
+if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND (int)$_GET["page"] > 0){
+	$actualpage = (int)$_GET["page"];
+	$page = ($actualpage - 1) * 10;
 }else{
 	$page = 0;
 	$actualpage = 1;

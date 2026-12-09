@@ -5,9 +5,9 @@ $dl = new dashboardLib();
 require "../../incl/lib/mainLib.php";
 $gs = new mainLib();
 include "../../incl/lib/connection.php";
-if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND $_GET["page"] > 0){
-	$page = ($_GET["page"] - 1) * 10;
-	$actualpage = $_GET["page"];
+if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND (int)$_GET["page"] > 0){
+	$actualpage = (int)$_GET["page"];
+	$page = ($actualpage - 1) * 10;
 }else{
 	$page = 0;
 	$actualpage = 1;
@@ -45,6 +45,10 @@ foreach($result as &$action){
 	if($action["type"] == 13){
 		$value = base64_decode($value);
 	}
+	$account = htmlspecialchars((string)$account, ENT_QUOTES);
+	$value = htmlspecialchars((string)$value, ENT_QUOTES);
+	$value2 = htmlspecialchars((string)$value2, ENT_QUOTES);
+	$value3 = htmlspecialchars((string)$value3, ENT_QUOTES);
 	if(strlen($value) > 18){
 		$value = "<details><summary>Spoiler</summary>$value</details>"; //todo: finish
 	}

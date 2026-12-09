@@ -5,7 +5,7 @@
 <body>
 <?php
 function chkarray($source){
-	return $source == "" ? "0" : $target;
+	return $source == "" ? "0" : $source;
 }
 //error_reporting(0);
 include "../incl/lib/connection.php";
@@ -20,6 +20,9 @@ if(!empty($_POST["userhere"]) AND !empty($_POST["passhere"]) AND !empty($_POST["
 	$passtarg = ExploitPatch::remove($_POST["passtarg"]);
 	$levelID = ExploitPatch::remove($_POST["levelID"]);
 	$server = trim($_POST["server"]);
+	if(!ExploitPatch::isSafePublicUrl($server)){
+		exit("Invalid server URL.");
+	}
 	$pass = GeneratePass::isValidUsrname($userhere, $passhere);
 	if ($pass != 1) { //verifying if valid local usr
 		exit("Wrong local username/password combination");

@@ -17,6 +17,9 @@ if(!empty($_POST["userhere"]) AND !empty($_POST["passhere"]) AND !empty($_POST["
 	//echo $pass;
 	if ($pass == 1) {
 		$url = $_POST["server"];
+		if(!ExploitPatch::isSafePublicUrl($url)){
+			exit("Invalid server URL.");
+		}
 		$udid = "S" . mt_rand(111111111,999999999) . mt_rand(111111111,999999999) . mt_rand(111111111,999999999) . mt_rand(111111111,999999999) . mt_rand(1,9);
 		$sid = mt_rand(111111111,999999999) . mt_rand(11111111,99999999);
 		//echo $udid;
@@ -25,6 +28,7 @@ if(!empty($_POST["userhere"]) AND !empty($_POST["passhere"]) AND !empty($_POST["
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
 		curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+		curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
 		$result = curl_exec($ch);
 		curl_close($ch);
 		if($result == "" OR $result == "-1" OR $result == "No no no"){
@@ -37,8 +41,8 @@ if(!empty($_POST["userhere"]) AND !empty($_POST["passhere"]) AND !empty($_POST["
 			}
 			echo "<br>Error code: $result";
 		}else{
-			if($_POST["debug"] == 1){
-				echo "<br>$result<br>";
+			if(!empty($_POST["debug"]) && $_POST["debug"] == 1){
+				echo "<br>".htmlspecialchars($result, ENT_QUOTES)."<br>";
 			}
 			$parsedurl = parse_url($url);
 			if($parsedurl["host"] == $_SERVER['SERVER_NAME']){

@@ -13,7 +13,7 @@ $subject =  ExploitPatch::remove($_POST["subject"]);
 $toAccountID =  ExploitPatch::number($_POST["toAccountID"]);
 $body =  ExploitPatch::remove($_POST["body"]);
 $accID =  GJPCheck::getAccountIDOrDie();
-if($accID == $toAccountID){
+if(empty($toAccountID) || $accID == $toAccountID){
 	exit("-1");
 }
 $query3 = "SELECT userName FROM users WHERE extID = :accID ORDER BY userName DESC";
@@ -26,9 +26,15 @@ $register = 1;
 $userID = $gs->getUserID($id);
 $uploadDate = time();
 
-$blocked = $db->query("SELECT ID FROM `blocks` WHERE person1 = $toAccountID AND person2 = $accID")->fetchAll(PDO::FETCH_COLUMN);
-$mSOnly = $db->query("SELECT mS FROM `accounts` WHERE accountID = $toAccountID AND mS > 0")->fetchAll(PDO::FETCH_COLUMN);
-$friend = $db->query("SELECT ID FROM `friendships` WHERE (person1 = $accID AND person2 = $toAccountID) || (person2 = $accID AND person1 = $toAccountID)")->fetchAll(PDO::FETCH_COLUMN);
+$query = $db->prepare("SELECT ID FROM `blocks` WHERE person1 = :toAccountID AND person2 = :accID");
+$query->execute([':toAccountID' => $toAccountID, ':accID' => $accID]);
+$blocked = $query->fetchAll(PDO::FETCH_COLUMN);
+$query = $db->prepare("SELECT mS FROM `accounts` WHERE accountID = :toAccountID AND mS > 0");
+$query->execute([':toAccountID' => $toAccountID]);
+$mSOnly = $query->fetchAll(PDO::FETCH_COLUMN);
+$query = $db->prepare("SELECT ID FROM `friendships` WHERE (person1 = :accID AND person2 = :toAccountID) OR (person2 = :accID AND person1 = :toAccountID)");
+$query->execute([':accID' => $accID, ':toAccountID' => $toAccountID]);
+$friend = $query->fetchAll(PDO::FETCH_COLUMN);
 
 $query = $db->prepare("INSERT INTO messages (subject, body, accID, userID, userName, toAccountID, secret, timestamp)
 VALUES (:subject, :body, :accID, :userID, :userName, :toAccountID, :secret, :uploadDate)");

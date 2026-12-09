@@ -62,6 +62,31 @@ class dashboardLib{
 	public function validateCSRF(){
 		return !empty($_SESSION["csrfToken"]) && !empty($_POST["csrfToken"]) && is_string($_POST["csrfToken"]) && hash_equals($_SESSION["csrfToken"], $_POST["csrfToken"]);
 	}
+	public function safeRedirect($candidate){
+		if(!is_string($candidate) || $candidate === "" || strpos($candidate, "\r") !== false || strpos($candidate, "\n") !== false){
+			return false;
+		}
+		$redirect = "";
+		if(substr($candidate, 0, 1) === "/" && substr($candidate, 0, 2) !== "//" && substr($candidate, 0, 2) !== "/\\"){
+			$redirect = $candidate;
+		}else{
+			$parsed = parse_url($candidate);
+			$candidateHost = strtolower($parsed["host"] ?? "");
+			if(isset($parsed["port"])) $candidateHost .= ":" . $parsed["port"];
+			$currentHost = isset($_SERVER["HTTP_HOST"]) ? strtolower($_SERVER["HTTP_HOST"]) : "";
+			if($candidateHost !== "" && $candidateHost === $currentHost && in_array(strtolower($parsed["scheme"] ?? ""), ["http", "https"], true)){
+				$path = ($parsed["path"] ?? "/") . (isset($parsed["query"]) ? "?" . $parsed["query"] : "");
+				if(substr($path, 0, 1) === "/" && substr($path, 0, 2) !== "//" && substr($path, 0, 2) !== "/\\"){
+					$redirect = $path;
+				}
+			}
+		}
+		if($redirect !== ""){
+			header('Location: ' . $redirect);
+			return true;
+		}
+		return false;
+	}
 	public function printLoginBox($content){
 		$this->printBox("<h1>Login</h1>".$content);
 	}
@@ -192,7 +217,10 @@ class dashboardLib{
 							<i class="fa fa-user-circle" aria-hidden="true"></i> '.sprintf($this->getLocalizedString("loginHeader"), $userName).'
 						</a>
 						<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-							<a class="dropdown-item" href="login/logout.php"><i class="fa fa-sign-out" aria-hidden="true"></i> '.$this->getLocalizedString("logout").'</a>
+							<form action="login/logout.php" method="post" style="margin:0;">
+								'.$this->csrfField().'
+								<button type="submit" class="dropdown-item" style="cursor:pointer;"><i class="fa fa-sign-out" aria-hidden="true"></i> '.$this->getLocalizedString("logout").'</button>
+							</form>
 						</div>
 					</li>';
 		}else{

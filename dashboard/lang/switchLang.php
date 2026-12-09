@@ -7,7 +7,7 @@ if(isset($_GET["lang"]) AND ctype_alpha($_GET["lang"])){
 	setcookie("lang", strtoupper($_GET["lang"]), time() - 3600, "/a/dashboard/lang");
 	setcookie("lang", strtoupper($_GET["lang"]), 2147483647, "/");
 	if(isset($_SERVER["HTTP_REFERER"])){
-		header('Location: ' . $_SERVER["HTTP_REFERER"]);
+		$dl->safeRedirect($_SERVER["HTTP_REFERER"]);
 	}
 	$dl->printBox("<p>Language changed. <a href='index.php'>Click here to continue</a></p>");
 }else{

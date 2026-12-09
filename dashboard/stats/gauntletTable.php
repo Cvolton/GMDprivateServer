@@ -7,9 +7,9 @@ $gs = new mainLib();
 	generating packtable
 */
 include "../../incl/lib/connection.php";
-if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND $_GET["page"] > 0){
-	$page = ($_GET["page"] - 1) * 10;
-	$actualpage = $_GET["page"];
+if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND (int)$_GET["page"] > 0){
+	$actualpage = (int)$_GET["page"];
+	$page = ($actualpage - 1) * 10;
 }else{
 	$page = 0;
 	$actualpage = 1;
