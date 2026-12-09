@@ -32,8 +32,7 @@ $placeholders = implode(',', array_fill(0, count($commentIDs), '?'));
 
 switch($cType) {
 	case 0: // Level/list comments
-	case 7: // Advisors' level comments
-		$query = $db->prepare("DELETE FROM comments WHERE commentID IN ($placeholders)");
+		$query = $db->prepare("DELETE FROM comments WHERE commentID IN ($placeholders) AND cType = 0");
 		$query->execute($commentIDs);
 		$deleted = $query->rowCount();
 		break;
@@ -42,16 +41,21 @@ switch($cType) {
 		$query->execute($commentIDs);
 		$deleted = $query->rowCount();
 		break;
-	case 6: // Sound pack comment (not implemented yet)
+	case 6: // Sound pack comments
+		$query = $db->prepare("DELETE FROM comments WHERE commentID IN ($placeholders) AND cType = 6");
+		$query->execute($commentIDs);
+		$deleted = $query->rowCount();
+		break;
+	case 7: // Advisors' level comments
+		$query = $db->prepare("DELETE FROM comments WHERE commentID IN ($placeholders) AND cType = 7");
+		$query->execute($commentIDs);
+		$deleted = $query->rowCount();
+		break;
 	default:
 		$deleted = 0;
-		break;
 }
 
-if ($deleted > 0) {
+if ($deleted > 0)
 	$gs->logAction($accountID, 45, $cType, $items, $reason, $categories, $deleted);
-	exit((string)$deleted);
-}
-
-echo "-1";
+echo $deleted;
 ?>
