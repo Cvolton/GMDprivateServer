@@ -45,7 +45,7 @@ if(!empty($_POST["username"]) AND !empty($_POST["email"]) AND !empty($_POST["rep
 				$query2->execute([':userName' => $username, ':password' => $hashpass, ':email' => $email,':time' => time(), ':isActive' => $preactivateAccounts ? 1 : 0, ':gjp2' => GeneratePass::GJP2hash($password)]);
 				// there you go, you are registered.
 				$activationInfo = $preactivateAccounts ? "No e-mail verification required, you can login." : "<a href='activateAccount.php'>Click here to activate it.</a>";
-				echo "<body style='background-color:grey;'>Account registred. ${activationInfo} <a href='..'>Go back to tools</a></body>";
+				echo "<body style='background-color:grey;'>Account registred. {$activationInfo} <a href='..'>Go back to tools</a></body>";
 			}
 		}
 	}

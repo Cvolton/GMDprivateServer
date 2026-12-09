@@ -357,7 +357,7 @@ class mainLib {
 		$query->execute([':id' => $userID]);
 		$userdata = $query->fetch();*/
 		$extID = is_numeric($userdata['extID']) ? $userdata['extID'] : 0;
-		return "${userdata['userID']}:${userdata['userName']}:${extID}";
+		return "{$userdata['userID']}:{$userdata['userName']}:{$extID}";
 	}
 	public function getSongString($song){
 		include __DIR__ . "/connection.php";

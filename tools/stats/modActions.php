@@ -22,7 +22,7 @@ foreach($result as &$mod){
 	$query = $db->prepare("SELECT count(*) FROM modactions WHERE account = :id AND type = '1'");
 	$query->execute([':id' => $mod["accountID"]]);
 	$lvlcount = $query->fetchColumn();
-	echo "<tr><td>".htmlspecialchars((string)$mod["userName"], ENT_QUOTES, 'UTF-8')."</td><td>${actionscount}</td><td>${lvlcount}</td><td>${time}</td></tr>";
+	echo "<tr><td>".htmlspecialchars((string)$mod["userName"], ENT_QUOTES, 'UTF-8')."</td><td>{$actionscount}</td><td>{$lvlcount}</td><td>{$time}</td></tr>";
 }
 ?>
 </table>

@@ -12,7 +12,7 @@ if(empty($_POST["accountID"]) OR (!isset($_POST["page"]) OR !is_numeric($_POST["
 }
 
 $accountID = GJPCheck::getAccountIDOrDie();
-$page = ExploitPatch::number($_POST["page"]);
+$page = (int)ExploitPatch::number($_POST["page"]);
 $offset = $page*10;
 if($getSent == 0){
 	$query = "SELECT accountID, toAccountID, uploadDate, ID, comment, isNew FROM friendreqs WHERE toAccountID = :accountID LIMIT 10 OFFSET $offset";
@@ -50,5 +50,5 @@ foreach($result as &$request) {
 }
 $reqstring = substr($reqstring, 0, -1);
 echo $reqstring;
-echo "#${reqcount}:${offset}:10";
+echo "#{$reqcount}:{$offset}:10";
 ?>

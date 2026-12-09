@@ -18,7 +18,7 @@ if(!empty($_POST['songlink'])){
 	elseif($result == "-2")
 		echo "The download link isn't a valid URL";
 	else
-		echo "Song reuploaded: <b>${result}</b><hr>";
+		echo "Song reuploaded: <b>{$result}</b><hr>";
 
 }else{
 	echo '<b>Direct links</b> or <b>Dropbox links</b> only accepted, <b><font size="5">NO YOUTUBE LINKS</font></b><br>

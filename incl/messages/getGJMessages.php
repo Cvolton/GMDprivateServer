@@ -7,7 +7,7 @@ require_once "../lib/exploitPatch.php";
 $msgstring = "";
 //code begins
 $toAccountID = GJPCheck::getAccountIDOrDie();
-$page = ExploitPatch::remove($_POST["page"]);
+$page = isset($_POST["page"]) ? (int)ExploitPatch::number($_POST["page"]) : 0;
 $offset = $page * 10;
 
 if(!isset($_POST["getSent"]) OR $_POST["getSent"] != 1){

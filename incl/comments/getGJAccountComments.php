@@ -7,7 +7,7 @@ require_once "../lib/mainLib.php";
 $gs = new mainLib();
 $commentstring = "";
 $accountid = ExploitPatch::remove($_POST["accountID"]);
-$page = ExploitPatch::remove($_POST["page"]);
+$page = isset($_POST["page"]) ? (int)ExploitPatch::number($_POST["page"]) : 0;
 $commentpage = $page*10;
 $userID = $gs->getUserID($accountid);
 $query = "SELECT comment, userID, likes, isSpam, commentID, timestamp FROM acccomments WHERE userID = :userID ORDER BY timeStamp DESC LIMIT 10 OFFSET $commentpage";

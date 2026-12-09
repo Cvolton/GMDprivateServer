@@ -30,22 +30,22 @@ function genLvlRow($params, $params2, $params3, $params4){
 
 function generateQuery($groupBy, $requirements){
 	$queryString = "
-		SELECT total.${groupBy}, total.amount AS total, unrated.amount AS unrated, rated.amount AS rated, featured.amount AS featured, epic.amount AS epic
+		SELECT total.{$groupBy}, total.amount AS total, unrated.amount AS unrated, rated.amount AS rated, featured.amount AS featured, epic.amount AS epic
 		FROM(
-			(SELECT ${groupBy}, count(*) AS amount FROM levels WHERE ${requirements} GROUP BY(${groupBy})) total
+			(SELECT {$groupBy}, count(*) AS amount FROM levels WHERE {$requirements} GROUP BY({$groupBy})) total
 			JOIN
-			(SELECT ${groupBy}, count(*) AS amount FROM levels WHERE ${requirements} AND starStars = 0 GROUP BY(${groupBy})) unrated
-			ON total.${groupBy} = unrated.${groupBy}
+			(SELECT {$groupBy}, count(*) AS amount FROM levels WHERE {$requirements} AND starStars = 0 GROUP BY({$groupBy})) unrated
+			ON total.{$groupBy} = unrated.{$groupBy}
 			JOIN
-			(SELECT ${groupBy}, count(*) AS amount FROM levels WHERE ${requirements} AND starStars <> 0 GROUP BY(${groupBy})) rated
-			ON total.${groupBy} = rated.${groupBy}
+			(SELECT {$groupBy}, count(*) AS amount FROM levels WHERE {$requirements} AND starStars <> 0 GROUP BY({$groupBy})) rated
+			ON total.{$groupBy} = rated.{$groupBy}
 			JOIN
-			(SELECT ${groupBy}, count(*) AS amount FROM levels WHERE ${requirements} AND starFeatured <> 0 GROUP BY(${groupBy})) featured
-			ON total.${groupBy} = featured.${groupBy}
+			(SELECT {$groupBy}, count(*) AS amount FROM levels WHERE {$requirements} AND starFeatured <> 0 GROUP BY({$groupBy})) featured
+			ON total.{$groupBy} = featured.{$groupBy}
 			JOIN
-			(SELECT ${groupBy}, count(*) AS amount FROM levels WHERE ${requirements} AND starEpic <> 0 GROUP BY(${groupBy})) epic
-			ON total.${groupBy} = epic.${groupBy}
-		) GROUP BY(total.${groupBy})
+			(SELECT {$groupBy}, count(*) AS amount FROM levels WHERE {$requirements} AND starEpic <> 0 GROUP BY({$groupBy})) epic
+			ON total.{$groupBy} = epic.{$groupBy}
+		) GROUP BY(total.{$groupBy})
 	";
 	return $queryString;
 }
@@ -60,17 +60,17 @@ function fetchQuery($db, $groupBy, $requirements){
 echo genLvlRow("","","Total", "");
 foreach(fetchQuery($db, 'starAuto', 'starAuto = 1') as &$row){
 	$diffName = $gs->getDifficulty(50, 1, 0);
-	echo "<tr><td>${diffName}</td><td>${row['total']}</td><td>${row['unrated']}</td><td>${row['rated']}</td><td>${row['featured']}</td><td>${row['epic']}</td></tr>";
+	echo "<tr><td>{$diffName}</td><td>{$row['total']}</td><td>{$row['unrated']}</td><td>{$row['rated']}</td><td>{$row['featured']}</td><td>{$row['epic']}</td></tr>";
 }
 
 foreach(fetchQuery($db, 'starDifficulty', 'starAuto = 0 AND starDemon = 0') as &$row){
 	$diffName = $gs->getDifficulty($row['starDifficulty'], 0, 0);
-	echo "<tr><td>${diffName}</td><td>${row['total']}</td><td>${row['unrated']}</td><td>${row['rated']}</td><td>${row['featured']}</td><td>${row['epic']}</td></tr>";
+	echo "<tr><td>{$diffName}</td><td>{$row['total']}</td><td>{$row['unrated']}</td><td>{$row['rated']}</td><td>{$row['featured']}</td><td>{$row['epic']}</td></tr>";
 }
 
 foreach(fetchQuery($db, 'starDemon', 'starDemon = 1') as &$row){
 	$diffName = $gs->getDifficulty(50, 0, 1);
-	echo "<tr><td>${diffName}</td><td>${row['total']}</td><td>${row['unrated']}</td><td>${row['rated']}</td><td>${row['featured']}</td><td>${row['epic']}</td></tr>";
+	echo "<tr><td>{$diffName}</td><td>{$row['total']}</td><td>{$row['unrated']}</td><td>{$row['rated']}</td><td>{$row['featured']}</td><td>{$row['epic']}</td></tr>";
 }
 ?>
 </table>
@@ -83,7 +83,7 @@ $query = $db->prepare(generateQuery('starDemonDiff', 'starDemon = 1'));
 $query->execute();
 foreach($query->fetchAll() as &$row){
 	$diffName = $gs->getDemonDiff($row['starDemonDiff']);
-	echo "<tr><td>${diffName}</td><td>${row['total']}</td><td>${row['unrated']}</td><td>${row['rated']}</td><td>${row['featured']}</td><td>${row['epic']}</td></tr>";
+	echo "<tr><td>{$diffName}</td><td>{$row['total']}</td><td>{$row['unrated']}</td><td>{$row['rated']}</td><td>{$row['featured']}</td><td>{$row['epic']}</td></tr>";
 }
 ?>
 </table>

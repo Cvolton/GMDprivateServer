@@ -1,19 +1,10 @@
 <?php
+header('Content-Type: text/plain; charset=utf-8');
 //error_reporting(0);
 include "../../incl/lib/connection.php";
 require_once "../../incl/lib/exploitPatch.php";
-$type = strtolower(ExploitPatch::remove($_GET["type"]));
-$page = ExploitPatch::remove($_GET["page"]);
-$page = $db->quote($page);
-$page = str_replace("'", "", $page);
-if($page == ""){
-	$page = 0;
-}
-$page--;
-if($page < 0){
-	$page = 0;
-}
-$page = $page * 10;
+$type = isset($_GET["type"]) ? strtolower(ExploitPatch::remove($_GET["type"])) : "";
+$page = (isset($_GET["page"]) && is_numeric($_GET["page"])) ? max(0, (int)$_GET["page"] - 1) * 10 : 0;
 if($type =="stars" OR $type == "diamonds" OR $type == "usrcoins" OR $type == "coins" OR $type == "demons" OR $type == "cp" OR $type == "orbs" OR $type == "levels" OR $type == "friends"){
 	$typename = $type;
 	switch($type){
@@ -51,7 +42,7 @@ if($type =="stars" OR $type == "diamonds" OR $type == "usrcoins" OR $type == "co
 		$query = "SELECT userName, friendsCount, accountID FROM accounts ORDER BY friendsCount DESC LIMIT 10 OFFSET $page";
 	}
 	$query = $db->prepare($query);
-	$query->execute([':page' => $page]);
+	$query->execute();
 	$result = $query->fetchAll();
 	echo "`#    |        Username | ".str_pad($typename, 16, " ", STR_PAD_LEFT)." | Linked? |`\r\n";
 	echo "`-----|-----------------|------------------|---------|`\r\n";
