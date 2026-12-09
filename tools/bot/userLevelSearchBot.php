@@ -1,4 +1,5 @@
 <?php
+header('Content-Type: text/plain; charset=utf-8');
 //error_reporting(0);
 include_once "../../incl/lib/connection.php";
 require_once "../../incl/lib/exploitPatch.php";
@@ -20,7 +21,7 @@ $accountID = $query->fetchColumn();
 $query = $db->prepare("SELECT userID FROM users WHERE extID = :extID");
 $query->execute([':extID' => $accountID]);
 $userID = $query->fetchColumn();
-$query = $db->prepare("SELECT levelName,levelID FROM levels WHERE userID = :userID"); //getting level info
+$query = $db->prepare("SELECT levelName,levelID FROM levels WHERE userID = :userID AND unlisted = 0"); //getting level info
 $query->execute([':userID' => $userID]);
 //checking if exists
 if($query->rowCount() == 0){  

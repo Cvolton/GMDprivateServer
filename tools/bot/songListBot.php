@@ -1,4 +1,5 @@
 <?php
+header('Content-Type: text/plain; charset=utf-8');
 //error_reporting(0);
 if(isset($_GET["page"]) && is_numeric($_GET["page"]) && (int)$_GET["page"] > 0){
 	$page = (int)$_GET["page"] - 1;

@@ -1,4 +1,5 @@
 <?php
+header('Content-Type: text/plain; charset=utf-8');
 //error_reporting(0);
 include "../../config/discord.php";
 include "../../incl/lib/connection.php";
@@ -9,10 +10,13 @@ $gs = new mainLib();
 if(!$discordEnabled){
 	exit("Discord integration is disabled.");
 }
-if($_GET["secret"] != $secret){
+if(!isset($_GET["secret"]) || !is_string($_GET["secret"]) || !hash_equals((string)$secret, $_GET["secret"])){
 	exit("-1");
 }
-$discordID = $_GET["discordID"];
+$discordID = isset($_GET["discordID"]) ? (string)$_GET["discordID"] : "";
+if(!ctype_digit($discordID) || $discordID === "0"){
+	exit("-1");
+}
 $account = $_GET["account"];
 $query = $db->prepare("SELECT discordLinkReq FROM accounts WHERE userName = :account");
 $query->execute([':account' => $account]);

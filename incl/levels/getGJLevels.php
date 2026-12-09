@@ -296,9 +296,9 @@ $result = $query->fetchAll();
 $levelcount = $query->rowCount();
 foreach($result as &$level1) {
 	if($level1["levelID"]!=""){
-		if($isIDSearch AND $level1['unlisted'] > 1) {
+		if($level1['unlisted2'] != 0 || $level1['unlisted'] > 1) {
 			if(!isset($accountID)) $accountID = GJPCheck::getAccountIDOrDie();
-			if(!$gs->isFriends($accountID, $level1['extID']) && $accountID != $level1['extID']) break;
+			if(!$gs->isFriends($accountID, $level1['extID']) && $accountID != $level1['extID']) continue;
 		}
 		$lvlsmultistring[] = ["levelID" => $level1["levelID"], "stars" => $level1["starStars"], 'coins' => $level1["starCoins"]];
 		if(!empty($gauntlet)){

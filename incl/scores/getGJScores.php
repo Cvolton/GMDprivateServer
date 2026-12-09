@@ -40,12 +40,12 @@ if($type == "top" OR $type == "creators" OR $type == "relative"){
 		$result = $query->fetchAll();
 		$user = $result[0];
 		$stars = $user["stars"];
-		if($_POST["count"]){
-			$count = ExploitPatch::remove($_POST["count"]);
+		if(!empty($_POST["count"]) && is_numeric($_POST["count"])){
+			$count = min(max((int)$_POST["count"], 2), 100);
 		}else{
 			$count = 50;
 		}
-		$count = floor($count / 2);
+		$count = (int)floor($count / 2);
 		$query = $db->prepare("SELECT	A.* FROM	(
 			(
 				SELECT	*	FROM users

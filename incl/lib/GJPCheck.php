@@ -10,8 +10,9 @@ class GJPCheck {
 		$ml = new mainLib();
 		if($sessionGrants){
 			$ip = $ml->getIP();
-			$query = $db->prepare("SELECT count(*) FROM actions WHERE type = 16 AND value = :accountID AND value2 = :ip AND timestamp > :timestamp");
-			$query->execute([':accountID' => $accountID, ':ip' => $ip, ':timestamp' => time() - 3600]);
+			$grantKey = hash('sha256', $ip . '|' . $gjp);
+			$query = $db->prepare("SELECT count(*) FROM actions WHERE type = 16 AND value = :accountID AND value2 = :grantKey AND timestamp > :timestamp");
+			$query->execute([':accountID' => $accountID, ':grantKey' => $grantKey, ':timestamp' => time() - 3600]);
 			if($query->fetchColumn() > 0){
 				return 1;
 			}
@@ -23,8 +24,9 @@ class GJPCheck {
 		$validationResult = GeneratePass::isValid($accountID, $gjpdecode);
 		if($validationResult == 1 AND $sessionGrants){
 			$ip = $ml->getIP();
-			$query = $db->prepare("INSERT INTO actions (type, value, value2, timestamp) VALUES (16, :accountID, :ip, :timestamp)");
-			$query->execute([':accountID' => $accountID, ':ip' => $ip, ':timestamp' => time()]);
+			$grantKey = hash('sha256', $ip . '|' . $gjp);
+			$query = $db->prepare("INSERT INTO actions (type, value, value2, timestamp) VALUES (16, :accountID, :grantKey, :timestamp)");
+			$query->execute([':accountID' => $accountID, ':grantKey' => $grantKey, ':timestamp' => time()]);
 		}
 		return $validationResult;
 	}
@@ -35,8 +37,26 @@ class GJPCheck {
 	}
 
 	public static function validateGJP2OrDie($gjp2, $accountID){
+		include dirname(__FILE__)."/connection.php";
+		include dirname(__FILE__)."/../../config/security.php";
+		$ml = new mainLib();
+		if($sessionGrants){
+			$ip = $ml->getIP();
+			$grantKey = hash('sha256', $ip . '|gjp2|' . $gjp2);
+			$query = $db->prepare("SELECT count(*) FROM actions WHERE type = 16 AND value = :accountID AND value2 = :grantKey AND timestamp > :timestamp");
+			$query->execute([':accountID' => $accountID, ':grantKey' => $grantKey, ':timestamp' => time() - 3600]);
+			if($query->fetchColumn() > 0){
+				return;
+			}
+		}
 		if(GeneratePass::isGJP2Valid($accountID, $gjp2) != 1)
 			exit("-1");
+		if($sessionGrants){
+			$ip = $ml->getIP();
+			$grantKey = hash('sha256', $ip . '|gjp2|' . $gjp2);
+			$query = $db->prepare("INSERT INTO actions (type, value, value2, timestamp) VALUES (16, :accountID, :grantKey, :timestamp)");
+			$query->execute([':accountID' => $accountID, ':grantKey' => $grantKey, ':timestamp' => time()]);
+		}
 	}
 
 	/**

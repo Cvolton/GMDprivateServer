@@ -10,14 +10,7 @@ $mainLib = new mainLib();
 //here im getting all the data
 $levelDesc = ExploitPatch::remove($_POST["levelDesc"]);
 $levelID = ExploitPatch::remove($_POST["levelID"]);
-if (isset($_POST['udid']) && !empty($_POST['udid'])) {
-	$id = ExploitPatch::remove($_POST["udid"]);
-	if (is_numeric($id)) {
-		exit("-1");
-	}
-} else {
-	$id = GJPCheck::getAccountIDOrDie();
-}
+$id = $mainLib->getIDFromPost();
 $rawDesc = str_replace('-', '+', $levelDesc);
 $rawDesc = str_replace('_', '/', $rawDesc);
 $rawDesc = base64_decode($rawDesc);

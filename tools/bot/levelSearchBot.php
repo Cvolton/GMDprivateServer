@@ -1,4 +1,5 @@
 <?php
+header('Content-Type: text/plain; charset=utf-8');
 //error_reporting(0);
 include_once "../../incl/lib/connection.php";
 require_once "../../incl/lib/exploitPatch.php";
@@ -10,7 +11,7 @@ $original = "";
 //getting level data
 echo "***SHOWING RESULT FOR $str***\r\n";
 include "../../incl/lib/connection.php";
-$query = $db->prepare("(SELECT * FROM levels WHERE levelID = :str) UNION (SELECT * FROM levels WHERE levelName LIKE CONCAT('%', :str, '%') ORDER BY likes DESC LIMIT 1)"); //getting level info
+$query = $db->prepare("(SELECT * FROM levels WHERE levelID = :str AND unlisted = 0) UNION (SELECT * FROM levels WHERE levelName LIKE CONCAT('%', :str, '%') AND unlisted = 0 ORDER BY likes DESC LIMIT 1)"); //getting level info
 $query->execute([':str' => $str]);
 //checking if exists
 if($query->rowCount() == 0){

@@ -13,8 +13,8 @@ $users = array();
 $binaryVersion = isset($_POST['binaryVersion']) ? ExploitPatch::remove($_POST["binaryVersion"]) : 0;
 $gameVersion = isset($_POST['gameVersion']) ? ExploitPatch::remove($_POST["gameVersion"]) : 0;
 $mode = isset($_POST["mode"]) ? ExploitPatch::remove($_POST["mode"]) : 0;
-$count = (isset($_POST["count"]) AND is_numeric($_POST["count"])) ? ExploitPatch::remove($_POST["count"]) : 10;
-$page = isset($_POST['page']) ? ExploitPatch::remove($_POST["page"]) : 0;
+$count = (isset($_POST["count"]) AND is_numeric($_POST["count"])) ? min(max((int)$_POST["count"], 1), 100) : 10;
+$page = (isset($_POST['page']) AND is_numeric($_POST['page'])) ? max((int)$_POST["page"], 0) : 0;
 
 $commentpage = $page*$count;
 

@@ -23,7 +23,8 @@ if(!empty($_POST["levelid"])){
 	$levelID = $_POST["levelid"];
 	$levelID = preg_replace("/[^0-9]/", '', $levelID);
 	$url = $_POST["server"];
-	if(!ExploitPatch::isSafePublicUrl($url)){
+	$resolvedUrl = ExploitPatch::resolveSafePublicUrl($url);
+	if($resolvedUrl === false){
 		exit("Invalid server URL.");
 	}
 	$post = ['gameVersion' => '22', 'binaryVersion' => '37', 'gdw' => '0', 'levelID' => $levelID, 'secret' => 'Wmfd2893gb7', 'inc' => '0', 'extras' => '0'];
@@ -32,6 +33,9 @@ if(!empty($_POST["levelid"])){
 	curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
 	curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
+	if(!empty($resolvedUrl['resolve'])){
+		curl_setopt($ch, CURLOPT_RESOLVE, [$resolvedUrl['resolve']]);
+	}
 	$result = curl_exec($ch);
 	curl_close($ch);
 	if($result == "" OR $result == "-1" OR $result == "No no no"){

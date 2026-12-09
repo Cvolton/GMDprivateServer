@@ -63,13 +63,8 @@ if ($pass == 1) {
 	//$query->execute([':saveData' => $saveData, ':userName' => $userName]);
 	file_put_contents("../data/accounts/$accountID",$saveData);
 	file_put_contents("../data/accounts/keys/$accountID","");
-	$query = $db->prepare("SELECT extID FROM users WHERE userName = :userName LIMIT 1");
-	$query->execute([':userName' => $userName]);
-	$result = $query->fetchAll();
-	$result = $result[0];
-	$extID = $result["extID"];
 	$query = $db->prepare("UPDATE `users` SET `orbs` = :orbs, `completedLvls` = :lvls WHERE extID = :extID");
-	$query->execute([':orbs' => $orbs, ':extID' => $extID, ':lvls' => $lvls]);
+	$query->execute([':orbs' => $orbs, ':extID' => $accountID, ':lvls' => $lvls]);
 	echo "1";
 }
 else

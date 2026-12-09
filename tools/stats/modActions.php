@@ -22,7 +22,7 @@ foreach($result as &$mod){
 	$query = $db->prepare("SELECT count(*) FROM modactions WHERE account = :id AND type = '1'");
 	$query->execute([':id' => $mod["accountID"]]);
 	$lvlcount = $query->fetchColumn();
-	echo "<tr><td>${mod["userName"]}</td><td>${actionscount}</td><td>${lvlcount}</td><td>${time}</td></tr>";
+	echo "<tr><td>".htmlspecialchars((string)$mod["userName"], ENT_QUOTES, 'UTF-8')."</td><td>${actionscount}</td><td>${lvlcount}</td><td>${time}</td></tr>";
 }
 ?>
 </table>
@@ -106,10 +106,15 @@ foreach($result as &$action){
 		$value = "";
 	}
 	$time = date("d/m/Y G:i:s", $action["timestamp"]);
+	$accountEsc = htmlspecialchars((string)$account, ENT_QUOTES, 'UTF-8');
+	$actionnameEsc = htmlspecialchars((string)$actionname, ENT_QUOTES, 'UTF-8');
+	$valueEsc = htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+	$value2Esc = htmlspecialchars((string)$value2, ENT_QUOTES, 'UTF-8');
+	$value3Esc = htmlspecialchars((string)$action["value3"], ENT_QUOTES, 'UTF-8');
 	if($action["type"] == 5 AND $action["value2"] > time()){
-		echo "<tr><td>".$account."</td><td>".$actionname."</td><td>".$value."</td><td>".$value2."</td><td>future</td><td>".$time."</td></tr>";
+		echo "<tr><td>".$accountEsc."</td><td>".$actionnameEsc."</td><td>".$valueEsc."</td><td>".$value2Esc."</td><td>future</td><td>".$time."</td></tr>";
 	}else{
-		echo "<tr><td>".$account."</td><td>".$actionname."</td><td>".$value."</td><td>".$value2."</td><td>".$action["value3"]."</td><td>".$time."</td></tr>";
+		echo "<tr><td>".$accountEsc."</td><td>".$actionnameEsc."</td><td>".$valueEsc."</td><td>".$value2Esc."</td><td>".$value3Esc."</td><td>".$time."</td></tr>";
 	}
 	
 }

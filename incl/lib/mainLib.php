@@ -332,7 +332,7 @@ class mainLib {
 	}
 	public function getAccountIDFromName($userName) {
 		include __DIR__ . "/connection.php";
-		$query = $db->prepare("SELECT accountID FROM accounts WHERE userName LIKE :usr");
+		$query = $db->prepare("SELECT accountID FROM accounts WHERE userName = :usr");
 		$query->execute([':usr' => $userName]);
 		if ($query->rowCount() > 0) {
 			$accountID = $query->fetchColumn();
@@ -539,8 +539,13 @@ class mainLib {
 	public function getIP(){
 		if (isset($_SERVER['HTTP_CF_CONNECTING_IP']) && $this->isCloudFlareIP($_SERVER['REMOTE_ADDR'])) //CLOUDFLARE REVERSE PROXY SUPPORT
   			return $_SERVER['HTTP_CF_CONNECTING_IP'];
-		if(isset($_SERVER['HTTP_X_FORWARDED_FOR']) && ipInRange::ipv4_in_range($_SERVER['REMOTE_ADDR'], '127.0.0.0/8')) //LOCALHOST REVERSE PROXY SUPPORT (7m.pl)
-			return $_SERVER['HTTP_X_FORWARDED_FOR'];
+		if(isset($_SERVER['HTTP_X_FORWARDED_FOR']) && ipInRange::ipv4_in_range($_SERVER['REMOTE_ADDR'], '127.0.0.0/8')){ //LOCALHOST REVERSE PROXY SUPPORT (7m.pl)
+			$parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+			$forwarded = trim(end($parts));
+			if(filter_var($forwarded, FILTER_VALIDATE_IP)){
+				return $forwarded;
+			}
+		}
 		return $_SERVER['REMOTE_ADDR'];
 	}
 	public function checkModIPPermission($permission){
@@ -707,9 +712,9 @@ class mainLib {
 		require __DIR__ . "/../../incl/lib/connection.php";
 		require_once __DIR__ . "/../../incl/lib/exploitPatch.php";
 		$song = str_replace("www.dropbox.com","dl.dropboxusercontent.com",$url);
-		if (filter_var($song, FILTER_VALIDATE_URL) == TRUE && substr($song, 0, 4) == "http") {
-			$song = str_replace(["?dl=0","?dl=1"],"",$song);
-			$song = trim($song);
+		$song = str_replace(["?dl=0","?dl=1"],"",$song);
+		$song = trim($song);
+		if (filter_var($song, FILTER_VALIDATE_URL) !== false && ExploitPatch::isSafePublicUrl($song)) {
 			$query = $db->prepare("SELECT count(*) FROM songs WHERE download = :download");
 			$query->execute([':download' => $song]);	
 			$count = $query->fetchColumn();
@@ -719,8 +724,11 @@ class mainLib {
 			$name = ExploitPatch::remove(urldecode(str_replace([".mp3",".webm",".mp4",".wav"], "", basename($song))));
 			$author = "Reupload";
 			$info = $this->getFileInfo($song);
+			if($info === false){
+				return "-2";
+			}
 			$size = $info['size'];
-			if(substr($info['type'], 0, 6) != "audio/")
+			if(substr((string)$info['type'], 0, 6) != "audio/")
 				return "-4";
 			$size = round($size / 1024 / 1024, 2);
 			$hash = "";
@@ -733,19 +741,55 @@ class mainLib {
 		}
 	}
 	public function getFileInfo($url){
-		$ch = curl_init($url);
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-		curl_setopt($ch, CURLOPT_HEADER, TRUE);
-		//curl_setopt($ch, CURLOPT_NOBODY, TRUE);
-		curl_setopt($ch, CURLOPT_FOLLOWLOCATION, TRUE);
-		curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
-		curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
-		$data = curl_exec($ch);
-		$size = curl_getinfo($ch, CURLINFO_CONTENT_LENGTH_DOWNLOAD);
-		$mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-		//$status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-		curl_close($ch);
-		return ['size' => $size, 'type' => $mime];
+		require_once __DIR__ . "/../../incl/lib/exploitPatch.php";
+		$currentUrl = $url;
+		$maxBytes = 25 * 1024 * 1024;
+		for($i = 0; $i < 6; $i++){
+			$resolved = ExploitPatch::resolveSafePublicUrl($currentUrl);
+			if($resolved === false){
+				return false;
+			}
+			$downloaded = 0;
+			$abortedForSize = false;
+			$ch = curl_init($currentUrl);
+			curl_setopt($ch, CURLOPT_FOLLOWLOCATION, FALSE);
+			curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+			curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+			curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+			if(!empty($resolved['resolve'])){
+				curl_setopt($ch, CURLOPT_RESOLVE, [$resolved['resolve']]);
+			}
+			curl_setopt($ch, CURLOPT_WRITEFUNCTION, function($ch, $chunk) use (&$downloaded, &$abortedForSize, $maxBytes){
+				if(curl_getinfo($ch, CURLINFO_CONTENT_LENGTH_DOWNLOAD) > 0){
+					return 0;
+				}
+				$len = strlen($chunk);
+				$downloaded += $len;
+				if($downloaded > $maxBytes){
+					$abortedForSize = true;
+					return 0;
+				}
+				return $len;
+			});
+			curl_exec($ch);
+			$status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+			$redirectUrl = curl_getinfo($ch, CURLINFO_REDIRECT_URL);
+			$size = curl_getinfo($ch, CURLINFO_CONTENT_LENGTH_DOWNLOAD);
+			$mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+			curl_close($ch);
+			if($status >= 300 && $status < 400 && !empty($redirectUrl)){
+				$currentUrl = $redirectUrl;
+				continue;
+			}
+			if($abortedForSize){
+				return false;
+			}
+			if($size <= 0){
+				$size = $downloaded;
+			}
+			return ['size' => $size, 'type' => $mime];
+		}
+		return false;
 	}
 	public function suggestLevel($accountID, $levelID, $difficulty, $stars, $feat, $auto, $demon){
 		if(!is_numeric($accountID)) return false;

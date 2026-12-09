@@ -20,7 +20,8 @@ if(!empty($_POST["userhere"]) AND !empty($_POST["passhere"]) AND !empty($_POST["
 	$passtarg = ExploitPatch::remove($_POST["passtarg"]);
 	$levelID = ExploitPatch::remove($_POST["levelID"]);
 	$server = trim($_POST["server"]);
-	if(!ExploitPatch::isSafePublicUrl($server)){
+	$resolvedServer = ExploitPatch::resolveSafePublicUrl($server);
+	if($resolvedServer === false){
 		exit("Invalid server URL.");
 	}
 	$pass = GeneratePass::isValidUsrname($userhere, $passhere);
@@ -36,7 +37,8 @@ if(!empty($_POST["userhere"]) AND !empty($_POST["passhere"]) AND !empty($_POST["
 	$accountID = $query->fetchColumn();
 	$query = $db->prepare("SELECT userID FROM users WHERE extID = :ext");
 	$query->execute([':ext' => $accountID]);
-	if($query->fetchColumn() != $userID){ //verifying if lvl owned
+	$ownerUserID = $query->fetchColumn();
+	if(!$levelInfo || $ownerUserID === false || (int)$ownerUserID !== (int)$userID){ //verifying if lvl owned
 		exit("This level doesn't belong to the account you're trying to reupload from");
 	}
 	$udid = "S" . mt_rand(111111111,999999999) . mt_rand(111111111,999999999) . mt_rand(111111111,999999999) . mt_rand(111111111,999999999) . mt_rand(1,9); //getting accountid
@@ -47,6 +49,10 @@ if(!empty($_POST["userhere"]) AND !empty($_POST["passhere"]) AND !empty($_POST["
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 	curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
 	curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
+	if(!empty($resolvedServer['resolve'])){
+		curl_setopt($ch, CURLOPT_RESOLVE, [$resolvedServer['resolve']]);
+	}
 	$result = curl_exec($ch);
 	curl_close($ch);
 	if($result == "" OR $result == "-1" OR $result == "No no no"){
@@ -57,7 +63,7 @@ if(!empty($_POST["userhere"]) AND !empty($_POST["passhere"]) AND !empty($_POST["
 		}else{
 			echo "RobTop doesn't like you or something...";
 		}
-		exit("<br>Error code: $result");
+		exit("<br>Error code: " . htmlspecialchars((string)$result, ENT_QUOTES, 'UTF-8'));
 	}
 	if(!is_numeric($levelID)){ //checking if the level id is numeric due to possible exploits
 		exit("Invalid levelID");
@@ -96,13 +102,17 @@ if(!empty($_POST["userhere"]) AND !empty($_POST["passhere"]) AND !empty($_POST["
 	'levelString' => $levelString,
 	'levelInfo' => $levelInfo["levelInfo"],
 	'secret' => "Wmfd2893gb7"];
-	if($_POST["debug"] == 1){
-		var_dump($post);
+	if(!empty($_POST["debug"]) && $_POST["debug"] == 1){
+		echo "<pre>" . htmlspecialchars(print_r($post, true), ENT_QUOTES, 'UTF-8') . "</pre>";
 	}
 	$ch = curl_init($server . "/uploadGJLevel21.php");
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 	curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
 	curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
+	if(!empty($resolvedServer['resolve'])){
+		curl_setopt($ch, CURLOPT_RESOLVE, [$resolvedServer['resolve']]);
+	}
 	$result = curl_exec($ch);
 	curl_close($ch);
 	if($result == "" OR $result == "-1" OR $result == "No no no"){
@@ -113,9 +123,9 @@ if(!empty($_POST["userhere"]) AND !empty($_POST["passhere"]) AND !empty($_POST["
 		}else{
 			echo "RobTop doesn't like you or something... (upload)";
 		}
-		exit("<br>Error code: $result");
+		exit("<br>Error code: " . htmlspecialchars((string)$result, ENT_QUOTES, 'UTF-8'));
 	}
-	echo "Level reuploaded - $result";
+	echo "Level reuploaded - " . htmlspecialchars((string)$result, ENT_QUOTES, 'UTF-8');
 }else{
 	echo '<form action="levelToGD.php" method="post">Your password for the target server is NOT saved, it\'s used for one-time verification purposes only.
 	<h3>This server</h3>Username: <input type="text" name="userhere"><br>
