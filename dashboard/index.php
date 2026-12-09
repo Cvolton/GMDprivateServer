@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 require "incl/dashboardLib.php";
 $dl = new dashboardLib();
 require "../incl/lib/connection.php";

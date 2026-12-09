@@ -189,6 +189,7 @@ switch($type){
 		$order = "likes";
 		break;
 	case 5:
+		if(!is_numeric($str)) exit("-1");
 		$params[] = "levels.userID = '$str'";
 		break;
 	case 6: //featured
@@ -207,6 +208,8 @@ switch($type){
 	case 10: //MAP PACKS
 	case 19: //unknown but same as map packs (on real GD type 10 has star rated filter and 19 doesn't)
 		$order = false;
+		$str = ExploitPatch::numbercolon($str);
+		if(!preg_match('/^-?[0-9]+(,-?[0-9]+)*$/', $str)) exit("-1");
 		$params[] = "levelID IN ($str)";
 		break;
 	case 11: //AWARDED
@@ -240,11 +243,16 @@ switch($type){
 		break;
 	case 25: // LIST LEVELS
 		$listLevels = $gs->getListLevels($str);
-		$params = array("levelID IN (".$listLevels.")");
+		if(empty($listLevels)) exit("-1");
+		$listLevels = ExploitPatch::numbercolon($listLevels);
+		if(!preg_match('/^-?[0-9]+(,-?[0-9]+)*$/', $listLevels)) exit("-1");
+		$params = array("levelID IN ($listLevels)");
 		break;
 	case 26: // LOCAL LIST LEVELS
 		$maxLevels = 100;
 		$order = false;
+		$str = ExploitPatch::numbercolon($str);
+		if(!preg_match('/^-?[0-9]+(,-?[0-9]+)*$/', $str)) exit("-1");
 		$params[] = "levelID IN ($str)";
 		break;
 	case 27: // SENT LEVELS

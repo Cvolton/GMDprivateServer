@@ -1,5 +1,19 @@
 <?php
 class dashboardLib{
+	public function __construct(){
+		if(session_status() == PHP_SESSION_NONE){
+			$secure = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off")
+				|| (isset($_SERVER["HTTP_X_FORWARDED_PROTO"]) && $_SERVER["HTTP_X_FORWARDED_PROTO"] === "https");
+			ini_set("session.cookie_httponly", "1");
+			ini_set("session.cookie_samesite", "Lax");
+			if($secure) ini_set("session.cookie_secure", "1");
+			ini_set("session.use_strict_mode", "1");
+			session_start();
+		}
+		if(empty($_SESSION["csrfToken"])){
+			$_SESSION["csrfToken"] = bin2hex(random_bytes(16));
+		}
+	}
 	public function printHeader($isSubdirectory = true){
 		$this->handleLangStart();
 		echo '<!DOCTYPE html>
@@ -40,6 +54,13 @@ class dashboardLib{
 	public function printFooter(){
 		echo '</body>
 		</html>';
+	}
+	public function csrfField(){
+		if(empty($_SESSION["csrfToken"])) return "";
+		return '<input type="hidden" name="csrfToken" value="'.htmlspecialchars($_SESSION["csrfToken"], ENT_QUOTES).'">';
+	}
+	public function validateCSRF(){
+		return !empty($_SESSION["csrfToken"]) && !empty($_POST["csrfToken"]) && is_string($_POST["csrfToken"]) && hash_equals($_SESSION["csrfToken"], $_POST["csrfToken"]);
 	}
 	public function printLoginBox($content){
 		$this->printBox("<h1>Login</h1>".$content);
@@ -184,6 +205,7 @@ class dashboardLib{
 						</a>
 						<div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdownMenuLink" style="padding:17px;">
 									<form action="login/login.php" method="post">
+										'.$this->csrfField().'
 										<div class="form-group">
 											<input type="text" class="form-control login-input" id="usernameField" name="userName" placeholder="Username">
 										</div>
@@ -241,8 +263,9 @@ class dashboardLib{
 	public function generateBottomRow($pagecount, $actualpage){
 		$pageminus = $actualpage - 1;
 		$pageplus = $actualpage + 1;
+		$baseuri = htmlspecialchars(strtok($_SERVER["REQUEST_URI"],'?'), ENT_QUOTES);
 		$bottomrow = '<div>'.sprintf($this->getLocalizedString("pageInfo"),$actualpage,$pagecount).'</div><div class="btn-group" style="margin-left:auto; margin-right:0;">';
-		$bottomrow .= '<a id="first" href="'.strtok($_SERVER["REQUEST_URI"],'?').'?page=1" class="btn btn-outline-secondary"><i class="fa fa-backward" aria-hidden="true"></i> '.$this->getLocalizedString("first").'</a><a id="prev" href="'.strtok($_SERVER["REQUEST_URI"],'?').'?page='. $pageminus .'" class="btn btn-outline-secondary"><i class="fa fa-chevron-left" aria-hidden="true"></i> '.$this->getLocalizedString("previous").'</a>';
+		$bottomrow .= '<a id="first" href="'.$baseuri.'?page=1" class="btn btn-outline-secondary"><i class="fa fa-backward" aria-hidden="true"></i> '.$this->getLocalizedString("first").'</a><a id="prev" href="'.$baseuri.'?page='. $pageminus .'" class="btn btn-outline-secondary"><i class="fa fa-chevron-left" aria-hidden="true"></i> '.$this->getLocalizedString("previous").'</a>';
 		//updated to ".."
 		$bottomrow .= '<a class="btn btn-outline-secondary" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">..</a>
 			<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink" style="padding:17px;">
@@ -251,14 +274,14 @@ class dashboardLib{
 						<input type="text" class="form-control" name="page" placeholder="#">';
 		foreach($_GET as $key => $param){
 			if($key != "page"){
-				$bottomrow .= '<input type="hidden" name="'.$key.'" value="'.$param.'">';
+				$bottomrow .= '<input type="hidden" name="'.htmlspecialchars($key, ENT_QUOTES).'" value="'.htmlspecialchars($param, ENT_QUOTES).'">';
 			}
 		}
 		$bottomrow .= '</div>
 					<button type="submit" class="btn btn-primary btn-block">'.$this->getLocalizedString("go").'</button>
 				</form>
 			</div>';
-		$bottomrow .= '<a href="'.strtok($_SERVER["REQUEST_URI"],'?').'?page='.$pageplus.'" id="next" class="btn btn-outline-secondary">'.$this->getLocalizedString("next").' <i class="fa fa-chevron-right" aria-hidden="true"></i></a><a id="last" href="'.strtok($_SERVER["REQUEST_URI"],'?').'?page='. $pagecount .'" class="btn btn-outline-secondary">'.$this->getLocalizedString("last").' <i class="fa fa-forward" aria-hidden="true"></i></a>';
+		$bottomrow .= '<a href="'.$baseuri.'?page='.$pageplus.'" id="next" class="btn btn-outline-secondary">'.$this->getLocalizedString("next").' <i class="fa fa-chevron-right" aria-hidden="true"></i></a><a id="last" href="'.$baseuri.'?page='. $pagecount .'" class="btn btn-outline-secondary">'.$this->getLocalizedString("last").' <i class="fa fa-forward" aria-hidden="true"></i></a>';
 		$bottomrow .= "</div><script>
 			function disableElement(element){
 				if(element){

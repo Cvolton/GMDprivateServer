@@ -1,5 +1,4 @@
 <?php
-session_start();
 //error_reporting(0);
 include "../../incl/lib/connection.php";
 require_once "../incl/dashboardLib.php";
@@ -8,15 +7,16 @@ require_once "../../incl/lib/mainLib.php";
 $gs = new mainLib();
 if(!empty($_POST["url"])){
 	$songID = $gs->songReupload($_POST["url"]);
+	$requestUri = htmlspecialchars($_SERVER["REQUEST_URI"], ENT_QUOTES);
 	if($songID < 0){
 		$errorDesc = $dl->getLocalizedString("songAddError$songID");
 		$dl->printBox('<h1>'.$dl->getLocalizedString("songAdd")."</h1>
 						<p>".$dl->getLocalizedString("errorGeneric")." $songID ($errorDesc)</p>
-						<a class='btn btn-primary btn-block' href='".$_SERVER["REQUEST_URI"]."'>".$dl->getLocalizedString("tryAgainBTN")."</a>","reupload");
+						<a class='btn btn-primary btn-block' href='".$requestUri."'>".$dl->getLocalizedString("tryAgainBTN")."</a>","reupload");
 	}else{
 		$dl->printBox("<h1>".$dl->getLocalizedString("songAdd")."</h1>
 						<p>Song Reuploaded: $songID</p>
-						<a class='btn btn-primary btn-block' href='".$_SERVER["REQUEST_URI"]."'>".$dl->getLocalizedString("songAddAnotherBTN")."</a>","reupload");
+						<a class='btn btn-primary btn-block' href='".$requestUri."'>".$dl->getLocalizedString("songAddAnotherBTN")."</a>","reupload");
 	}
 }else{
 	$dl->printBox('<h1>'.$dl->getLocalizedString("songAdd").'</h1>

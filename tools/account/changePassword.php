@@ -14,16 +14,16 @@ $salt = "";
 if($userName != "" AND $newpass != "" AND $oldpass != ""){
 $pass = GeneratePass::isValidUsrname($userName, $oldpass);
 if ($pass == 1) {
+	$query = $db->prepare("SELECT accountID FROM accounts WHERE userName=:userName");	
+	$query->execute([':userName' => $userName]);
+	$accountID = $query->fetchColumn();
 	//creating pass hash
 	$passhash = password_hash($newpass, PASSWORD_DEFAULT);
 	$query = $db->prepare("UPDATE accounts SET password=:password, salt=:salt WHERE userName=:userName");	
 	$query->execute([':password' => $passhash, ':userName' => $userName, ':salt' => $salt]);
-	GeneratePass::assignGJP2($accid, $newpass);
+	GeneratePass::assignGJP2($accountID, $newpass);
 	echo "Password changed. <a href='..'>Go back to tools</a>";
 	//decrypting save
-	$query = $db->prepare("SELECT accountID FROM accounts WHERE userName=:userName");	
-	$query->execute([':userName' => $userName]);
-	$accountID = $query->fetchColumn();
 	$saveData = file_get_contents("../../data/accounts/$accountID");
 	if(file_exists("../../data/accounts/keys/$accountID")){
 		$protected_key_encoded = file_get_contents("../../data/accounts/keys/$accountID");
