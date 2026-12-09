@@ -1,3 +1,3 @@
 <?php
-  require "incl/mods/adminDeleteUserComments.php";
+require "incl/mods/adminDeleteUserComments.php";
 ?>
