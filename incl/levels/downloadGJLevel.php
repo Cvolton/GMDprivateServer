@@ -19,7 +19,7 @@ $extras = !empty($_POST["extras"]) && $_POST["extras"];
 $inc = !empty($_POST["inc"]) && $_POST["inc"];
 $ip = $gs->getIP();
 $levelID = ExploitPatch::remove($_POST["levelID"]);
-$binaryVersion = !empty($_POST["binaryVersion"]) ? ExploitPatch::remove($_POST["levelID"]) : 0;
+$binaryVersion = !empty($_POST["binaryVersion"]) ? ExploitPatch::remove($_POST["binaryVersion"]) : 0;
 $feaID = 0;
 if(!is_numeric($levelID)){
 	echo -1;

@@ -1,4 +1,5 @@
 <?php
+header('Content-Type: text/plain; charset=utf-8');
 include "../../incl/lib/connection.php";
 require_once "../../incl/lib/exploitPatch.php";
 require_once "../../incl/lib/mainLib.php";

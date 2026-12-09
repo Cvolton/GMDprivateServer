@@ -260,12 +260,12 @@ class dashboardLib{
 		$dl->printFooter();
 	}
 	public function handleLangStart(){
-		if(!isset($_COOKIE["lang"]) OR !ctype_alpha($_COOKIE["lang"])){
+		if(!isset($_COOKIE["lang"]) OR !is_string($_COOKIE["lang"]) OR !ctype_alpha($_COOKIE["lang"])){
 			setcookie("lang", "EN", 2147483647, "/");
 		}
 	}
 	public function getLocalizedString($stringName){
-		if(!isset($_COOKIE["lang"]) OR !ctype_alpha($_COOKIE["lang"])){
+		if(!isset($_COOKIE["lang"]) OR !is_string($_COOKIE["lang"]) OR !ctype_alpha($_COOKIE["lang"])){
 			$lang = "EN";
 		}else{
 			$lang = $_COOKIE["lang"];
@@ -301,8 +301,8 @@ class dashboardLib{
 					<div class="form-group">
 						<input type="text" class="form-control" name="page" placeholder="#">';
 		foreach($_GET as $key => $param){
-			if($key != "page"){
-				$bottomrow .= '<input type="hidden" name="'.htmlspecialchars($key, ENT_QUOTES).'" value="'.htmlspecialchars($param, ENT_QUOTES).'">';
+			if($key != "page" && is_string($param)){
+				$bottomrow .= '<input type="hidden" name="'.htmlspecialchars((string)$key, ENT_QUOTES).'" value="'.htmlspecialchars($param, ENT_QUOTES).'">';
 			}
 		}
 		$bottomrow .= '</div>

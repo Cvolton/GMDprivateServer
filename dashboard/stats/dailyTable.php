@@ -30,6 +30,7 @@ foreach($result as &$daily){
 	$query->execute([':levelID' => $daily["levelID"]]);
 	$level = $query->fetch();
 	if($query->rowCount() == 0){
+		$level = [];
 		$level["levelName"] = $dl->getLocalizedString("deletedLevel");
 		$level["userID"] = 0;
 		$level["starStars"] = -1;

@@ -68,11 +68,11 @@ if(!empty($_POST["onlyCompleted"]) AND $_POST["onlyCompleted"]==1){
 }
 if(!empty($_POST["song"])){
 	if(empty($_POST["customSong"])){
-		$song = ExploitPatch::number($_POST["song"]);
-		$song = $song -1;
+		$song = (int)ExploitPatch::number($_POST["song"]);
+		$song = $song - 1;
 		$params[] = "audioTrack = '$song' AND songID = 0";
 	}else{
-		$song = ExploitPatch::number($_POST["song"]);
+		$song = (int)ExploitPatch::number($_POST["song"]);
 		$params[] = "songID = '$song'";
 	}
 }
@@ -92,6 +92,7 @@ if(!empty($_POST["gauntlet"])){
 	$query=$db->prepare("SELECT * FROM gauntlets WHERE ID = :gauntlet");
 	$query->execute([':gauntlet' => $gauntlet]);
 	$actualgauntlet = $query->fetch();
+	if(!$actualgauntlet) exit("-1");
 	$str = $actualgauntlet["level1"].",".$actualgauntlet["level2"].",".$actualgauntlet["level3"].",".$actualgauntlet["level4"].",".$actualgauntlet["level5"];
 	$params[] = "levelID IN ($str)";
 	$type = -1;

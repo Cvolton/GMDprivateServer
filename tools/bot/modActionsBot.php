@@ -1,4 +1,4 @@
-Mod actions:
+<?php header('Content-Type: text/plain; charset=utf-8'); ?>Mod actions:
 `|            Name | Actions count | Levels count | Last time online | Linked? |`
 `|-----------------|---------------|--------------|------------------|---------|`
 <?php
@@ -17,6 +17,9 @@ foreach($result as &$role){
 	}
 }
 $accountlist = implode(",", $accountlist);
+if($accountlist == ""){
+	exit();
+}
 $query = $db->prepare("SELECT accountID,userName,discordID FROM accounts WHERE accountID IN($accountlist)");
 $query->execute();
 $result = $query->fetchAll();

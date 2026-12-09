@@ -13,12 +13,12 @@ $levelID = ExploitPatch::remove($_POST["levelID"]);
 $percent = ExploitPatch::remove($_POST["percent"]);
 $uploadDate = time();
 
-$attempts = !empty($_POST["s1"]) ? $_POST["s1"] - 8354 : 0;
-$clicks = !empty($_POST["s2"]) ? $_POST["s2"] - 3991 : 0;
-$time = !empty($_POST["s3"]) ? $_POST["s3"] - 4085 : 0;
+$attempts = !empty($_POST["s1"]) ? (int)$_POST["s1"] - 8354 : 0;
+$clicks = !empty($_POST["s2"]) ? (int)$_POST["s2"] - 3991 : 0;
+$time = !empty($_POST["s3"]) ? (int)$_POST["s3"] - 4085 : 0;
 
 $progresses = !empty($_POST["s6"]) ? XORCipher::cipher(base64_decode(str_replace("_","/",str_replace("-","+",$_POST["s6"]))),41274) : 0;
-$coins = !empty($_POST["s9"]) ? $_POST["s9"] - 5819 : 0;
+$coins = !empty($_POST["s9"]) ? (int)$_POST["s9"] - 5819 : 0;
 $dailyID = !empty($_POST["s10"]) ? $_POST["s10"] : 0;
 //UPDATING SCORE
 $userID = $gs->getUserID($accountID);

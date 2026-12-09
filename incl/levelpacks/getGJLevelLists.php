@@ -24,7 +24,7 @@ if(!empty($_POST["diff"])){
 	$diff = "-";
 }
 if(!empty($_POST["demonFilter"])){
-	$demonFilter = ExploitPatch::number($_POST["demonFilter"]);
+	$demonFilter = (int)ExploitPatch::number($_POST["demonFilter"]);
 }else{
 	$demonFilter = 0;
 }

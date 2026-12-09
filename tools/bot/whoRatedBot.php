@@ -1,4 +1,5 @@
 <?php
+header('Content-Type: text/plain; charset=utf-8');
 //error_reporting(0);
 include "../../incl/lib/connection.php";
 $query = $db->prepare("SELECT account FROM modactions WHERE value3 = :lvid AND type = '1'");

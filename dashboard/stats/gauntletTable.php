@@ -62,7 +62,6 @@ foreach($result as &$gauntlet){
 					</td>
 					</tr>';
 	$x++;
-	echo "</td></tr>";
 }
 /*
 	bottom row

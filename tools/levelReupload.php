@@ -66,7 +66,7 @@ if(!empty($_POST["levelid"])){
 			echo "<pre>".htmlspecialchars(print_r($levelarray, true), ENT_QUOTES)."</pre>";
 		}
 		if($levelarray["a4"] == ""){
-			echo "An error has occured.<br>Error code: ".htmlspecialchars($result,ENT_QUOTES);
+			exit("An error has occured.<br>Error code: ".htmlspecialchars($result,ENT_QUOTES));
 		}
 		$uploadDate = time();
 		//old levelString
