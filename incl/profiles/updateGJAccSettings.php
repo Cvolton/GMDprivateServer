@@ -30,7 +30,7 @@ $twitch = mb_ereg_replace("[^a-zA-Z0-9_]", "", $twitch);
 $instagram = mb_ereg_replace("[^a-zA-Z0-9_]", "", $instagram);
 $tiktok = mb_ereg_replace("[^a-zA-Z0-9_]", "", $tiktok);
 $discord = mb_ereg_replace("[^a-zA-Z0-9_]", "", $discord);
-$custom = mb_ereg_replace("[^a-zA-Z0-9_]", "", $custom);
+$custom = mb_ereg_replace("[^a-zA-Z0-9_-]", "", $custom);
 
 $query = $db->prepare("UPDATE accounts SET mS = :mS, frS = :frS, cS = :cS, gF = :gF, gO = :gO, youtubeurl = :youtubeurl, twitter = :twitter, twitch = :twitch, instagram = :instagram, tiktok = :tiktok, discord = :discord, custom = :custom WHERE accountID = :accountID");
 $query->execute([':mS' => $mS, ':frS' => $frS, ':cS' => $cS, ':gF' => $gF, ':gO' => $gO, ':youtubeurl' => $youtubeurl, ':accountID' => $accountID, ':twitch' => $twitch, ':twitter' => $twitter, ':instagram' => $instagram, ':tiktok' => $tiktok, ':discord' => $discord, ':custom' => $custom]);
