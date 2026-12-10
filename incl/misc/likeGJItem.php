@@ -6,7 +6,7 @@ require_once "../lib/mainLib.php";
 $gs = new mainLib();
 
 if(!isset($_POST['itemID']) && !isset($_POST['levelID']))
-	exit(-1);
+	exit("-1");
 
 $type = isset($_POST['type']) ? $_POST['type'] : 1;
 $itemID = ExploitPatch::numbercolon($_POST['itemID']) ?: ExploitPatch::number($_POST['levelID']);
