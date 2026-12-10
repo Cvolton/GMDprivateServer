@@ -7,7 +7,7 @@ require_once "../lib/exploitPatch.php";
 require_once "../lib/mainLib.php";
 $gs = new mainLib();
 $usedids = array();
-$accountID = ExploitPatch::remove($_POST["accountID"]);
+$accountID = ExploitPatch::number($_POST["accountID"]);
 $udid = ExploitPatch::remove($_POST["udid"]);
 if(is_numeric($udid)){
 	exit("-1");

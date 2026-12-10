@@ -4,8 +4,8 @@ require "../lib/connection.php";
 require "../lib/mainLib.php";
 $gs = new mainLib();
 require_once "../lib/exploitPatch.php";
-$accountID = ExploitPatch::remove($_POST["accountID"]);
-$type = ExploitPatch::remove($_POST["type"]);
+$accountID = ExploitPatch::number($_POST["accountID"]);
+$type = ExploitPatch::number($_POST["type"]);
 $bans = $gs->getAllBansOfBanType(1);
 $extIDs = $userIDs = $bannedIPs = [];
 foreach($bans AS &$ban) {

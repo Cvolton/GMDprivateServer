@@ -15,7 +15,7 @@ $chk = ExploitPatch::remove($_POST["chk"]);
 $rewardType = ExploitPatch::remove($_POST["rewardType"]);
 $userid = $gs->getUserID($extID);
 $udid = ExploitPatch::remove($_POST["udid"]);
-$accountID = ExploitPatch::remove($_POST["accountID"]);
+$accountID = ExploitPatch::number($_POST["accountID"]);
 $chk = XORCipher::cipher(ExploitPatch::url_base64_decode(substr($chk, 5)),59182);
 
 $query=$db->prepare("SELECT chest1time, chest1count, chest2time, chest2count FROM users WHERE extID = :extID");

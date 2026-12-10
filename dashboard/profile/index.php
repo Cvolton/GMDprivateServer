@@ -67,7 +67,7 @@ if((!isset($_SESSION["accountID"]) OR $_SESSION["accountID"] == 0) AND (empty($_
   	die();
 }
 if(!empty($_POST["accountID"])) {
-	$accid = ExploitPatch::remove($_POST["accountID"]);
+	$accid = ExploitPatch::number($_POST["accountID"]);
 	if(!is_numeric($accid)) $userID = $gs->getUserID($accid);
 }
 elseif(isset($_GET["id"])) {
