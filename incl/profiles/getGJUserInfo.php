@@ -64,7 +64,7 @@ $person['twitch'] = mb_ereg_replace("[^a-zA-Z0-9_]", "", $person['twitch']);
 $person['instagram'] = mb_ereg_replace("[^a-zA-Z0-9_]", "", $person['instagram']);
 $person['tiktok'] = mb_ereg_replace("[^a-zA-Z0-9_]", "", $person['tiktok']);
 $person['discord'] = mb_ereg_replace("[^a-zA-Z0-9_]", "", $person['discord']);
-$person['custom'] = mb_ereg_replace("[^a-zA-Z0-9_]", "", $person['custom']);
+$person['custom'] = mb_ereg_replace("[^a-zA-Z0-9_-]", "", $person['custom']);
 $creatorPoints = round($person["creatorPoints"], PHP_ROUND_HALF_DOWN);
 $modBadge = $gs->getMaxValuePermission($targetAccountID, "modBadgeLevel");
 
