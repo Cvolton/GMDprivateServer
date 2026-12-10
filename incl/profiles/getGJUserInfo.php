@@ -8,6 +8,9 @@ $gs = new mainLib();
 
 $accountID = !empty($_POST["accountID"]) ? GJPCheck::getAccountIDOrDie() : 0;
 $targetAccountID = ExploitPatch::number($_POST["targetAccountID"]) ?: 0;
+$accountExists = $db->prepare("SELECT 1 FROM accounts WHERE accountID = :accountID");
+$accountExists->execute([":accountID" => $targetAccountID]);
+if (!$accountExists->fetchColumn()) exit("-1");
 $targetUserID = $gs->getUserID($targetAccountID); // Forcefully creates users row for an account // i hope i will get accused of using ai because of comments 😊😊😊
 $isSelf = $accountID == $targetAccountID;
 

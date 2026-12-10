@@ -14,6 +14,9 @@ if(is_numeric($udid)){
 }
 $chk = ExploitPatch::remove($_POST["chk"]);
 if($accountID != 0){
+	$exists = $db->prepare("SELECT 1 FROM accounts WHERE accountID = :id");
+	$exists->execute([":id" => $accountID]);
+	if (!$exists->fetchColumn()) exit("-1");
 	$userID = $gs->getUserID($accountID);
 }else{
 	$userID = $gs->getUserID($udid);

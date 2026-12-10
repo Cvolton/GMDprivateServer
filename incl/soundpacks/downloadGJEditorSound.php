@@ -17,7 +17,7 @@ $soundpack = $query->fetch(PDO::FETCH_ASSOC);
 if (!$soundpack) exit("-1");
 
 $ownerID = $soundpack["accountID"];
-if ($soundpack["unlisted"] == 3 && $accountID != $ownerID && ($accountID == 0 || !$gs->isFriends($accountID, $ownerID)))
+if (($soundpack["unlisted"] == 3 && $accountID != $ownerID && ($accountID == 0 || !$gs->isFriends($accountID, $ownerID))) || ($soundpack["unlisted"] == 4 && $accountID != $ownerID))
     exit("-1");
 
 $query = $db->prepare("UPDATE soundpacks SET downloads = downloads + 1 WHERE soundID = :soundID");

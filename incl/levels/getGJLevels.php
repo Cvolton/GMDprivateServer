@@ -12,7 +12,7 @@ $lvlstring = $userstring = $songsstring = $suggestColumn = $suggestJoin = $timel
 $lvlsmultistring = $epicParams = [];
 $order = "uploadDate";
 $orderenabled = $ordergauntlet = $isIDSearch = false;
-$params = ["unlisted = 0"];
+$params = ["unlisted = 0", "unlisted2 = 0"];
 if(!empty($_POST['accountID'])) {
 	$accountID = GJPCheck::getAccountIDOrDie();
 	if($unlistedLevelsForAdmins) {
@@ -231,9 +231,9 @@ $result = $query->fetchAll();
 $levelcount = $query->rowCount();
 foreach($result as &$level1) {
 	if(empty($level1["levelID"])) continue;
-	if($isIDSearch && $level1['unlisted'] > 0) {
+	if($isIDSearch && ($level1['unlisted'] > 0 || $level1['unlisted2'] > 0)) {
 		if(!isset($accountID)) $accountID = GJPCheck::getAccountIDOrDie();
-		if($level1['unlisted'] == 1 && (!$gs->isFriends($accountID, $level1['extID']) && $accountID != $level1['extID'])) break;
+		if(($level1['unlisted'] == 1 || $level1['unlisted2'] == 1) && $accountID != $level1['extID'] && !$gs->isFriends($accountID, $level1['extID'])) break;
 	}
 	if($_POST['binaryVersion'] < 51) $level1['levelDesc'] = ExploitPatch::url_base64_encode(ExploitPatch::translit(ExploitPatch::url_base64_decode($level1['levelDesc'])));
 	if($gameVersion < 20) $level1['levelDesc'] = ExploitPatch::gd_escape(ExploitPatch::url_base64_decode($level1['levelDesc']));

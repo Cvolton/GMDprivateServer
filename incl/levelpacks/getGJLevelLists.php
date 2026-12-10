@@ -68,7 +68,7 @@ switch($type){
 		$order = "likes";
 		if(!empty($str)){
 			if(is_numeric($str)){
-				$params = array("listID = '$str'");
+				$params[] = "listID = '$str'";
 			}else{
 				$params[] = "listName LIKE '%$str%'";
 			}
