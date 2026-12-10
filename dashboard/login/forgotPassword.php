@@ -42,8 +42,8 @@ if(!empty(ExploitPatch::charclean($_POST['code'])) AND !empty($_POST['password']
 			</form>
 		</div>'));
 	}
-	$code = ExploitPatch::charclean($_POST['code']);
-	$accountID = $db->prepare("SELECT accountID FROM accounts WHERE passCode = :code");
+	$code = trim(ExploitPatch::charclean($_POST['code']));
+	$accountID = $db->prepare("SELECT accountID FROM accounts WHERE passCode = :code AND passCode != ''");
 	$accountID->execute([':code' => $code]);
 	$accountID = $accountID->fetchColumn();
 	if(empty($accountID)) {
@@ -82,8 +82,8 @@ if(!empty(ExploitPatch::charclean($_POST['code'])) AND !empty($_POST['password']
 	</form></div>'));
 }
 if(!empty($_GET['code'])) {
-	$code = ExploitPatch::charclean(explode('/', $_GET["code"])[count(explode('/', $_GET["code"]))-1]);
-	$check = $db->prepare("SELECT accountID FROM accounts WHERE passCode = :code");
+	$code = trim(ExploitPatch::charclean(explode('/', $_GET["code"])[count(explode('/', $_GET["code"]))-1]));
+	$check = $db->prepare("SELECT accountID FROM accounts WHERE passCode = :code AND passCode != ''");
 	$check->execute([':code' => $code]);
 	$check = $check->fetch();
 	if(empty($check) || empty($code)) {
