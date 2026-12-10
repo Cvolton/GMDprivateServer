@@ -187,8 +187,7 @@ switch($type){
 		break;
 	case 25: // List levels
 		$listLevels = $gs->getListLevels($str);
-		$params = array("levelID IN (".$listLevels.")");
-		break;
+		$params = array("levelID IN (".(ExploitPatch::numbercolon($listLevels) ?: 0).")");
 	case 27: // Sent levels
 		$suggestColumn = ", s.max_timestamp";
 		$suggestJoin = "LEFT JOIN (SELECT suggestLevelId, MAX(timestamp) as max_timestamp FROM suggest GROUP BY suggestLevelId) s ON levels.levelID = s.suggestLevelId";
