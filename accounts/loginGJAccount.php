@@ -6,7 +6,7 @@ require_once "../incl/lib/mainLib.php";
 $gs = new mainLib();
 $udid = ExploitPatch::remove($_POST["udid"]);
 $userName = ExploitPatch::charclean($_POST["userName"]);
-$query = $db->prepare("SELECT accountID FROM accounts WHERE userName LIKE :userName");
+$query = $db->prepare("SELECT accountID FROM accounts WHERE userName = :userName");
 $query->execute([':userName' => $userName]);
 if($query->rowCount() == 0) exit("-1");
 $accountID = $query->fetchColumn();
