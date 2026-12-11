@@ -50,7 +50,7 @@ if(!empty($_POST["userID"]) AND !empty($_POST[$type])) {
   if(!empty($_POST["Nick"])) {
     $newnick = str_replace(' ', '', ExploitPatch::charclean($_POST["Nick"]));
     $salt = '';
-   	$query = $db->prepare("SELECT count(*) FROM accounts WHERE userName LIKE :userName");
+   	$query = $db->prepare("SELECT count(*) FROM accounts WHERE userName = :userName");
 	$query->execute([':userName' => $newnick]);
 	$count = $query->fetchColumn();
 	if($count > 0) {

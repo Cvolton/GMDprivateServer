@@ -64,11 +64,11 @@ if(!empty($_POST["userName"]) && !empty($_POST["password"])){
 	$userName = ExploitPatch::charclean($_POST["userName"]);
 	$password = $_POST["password"];
 	$pass = GeneratePass::isValidUsrname($userName, $password);
-	$getAccountData = $db->prepare('SELECT * FROM accounts WHERE userName LIKE :userName');
+	$getAccountData = $db->prepare('SELECT * FROM accounts WHERE userName = :userName');
 	$getAccountData->execute([':userName' => $userName]);
 	$getAccountData = $getAccountData->fetch();
 	if($pass == '-2') {
-		$query = $db->prepare("UPDATE accounts SET isActive = 1 WHERE userName LIKE :userName");
+		$query = $db->prepare("UPDATE accounts SET isActive = 1 WHERE userName = :userName");
 		$query->execute(['userName' => $userName]);
 		$gs->logAction($getAccountData["accountID"], 3, 1);
 		$gs->sendLogsAccountChangeWebhook($getAccountData['accountID'], $getAccountData['accountID'], $getAccountData);

@@ -59,7 +59,7 @@ if($_POST["oldnickname"] != "" AND $_POST["newnickname"] != "" AND $_POST["passw
 	$pass = GeneratePass::isValidUsrname($userName, $pass);
 	$salt = "";
 	if($pass == 1) {
-		$query = $db->prepare("SELECT count(*) FROM accounts WHERE userName LIKE :userName");
+		$query = $db->prepare("SELECT count(*) FROM accounts WHERE userName = :userName");
 		$query->execute([':userName' => $newnick]);
 		$count = $query->fetchColumn();
 		if($count > 0) {

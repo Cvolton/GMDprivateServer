@@ -31,12 +31,12 @@ if(!empty($_POST["userName"]) AND !empty($_POST["password"]) AND !empty($_POST["
 	if(strlen($password) < 6) exit("-8");
 	if(!filter_var($email, FILTER_VALIDATE_EMAIL)) exit("-6");
 	if($mailEnabled) {
-		$checkMail = $db->prepare("SELECT count(*) FROM accounts WHERE email LIKE :mail");
+		$checkMail = $db->prepare("SELECT count(*) FROM accounts WHERE email = :mail");
 		$checkMail->execute([':mail' => $email]);
 		$checkMail = $checkMail->fetchColumn();
 		if($checkMail > 0) exit("-3");
 	}
-	$query2 = $db->prepare("SELECT count(*) FROM accounts WHERE userName LIKE :userName");
+	$query2 = $db->prepare("SELECT count(*) FROM accounts WHERE userName = :userName");
 	$query2->execute([':userName' => $userName]);
 	$regusrs = $query2->fetchColumn();
 	if($regusrs > 0) {

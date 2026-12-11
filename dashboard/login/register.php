@@ -90,7 +90,7 @@ if(!empty($_POST["username"]) AND !empty($_POST["email"]) AND !empty($_POST["rep
 			</form>
 		</div>'));
 	} else {
-		$query = $db->prepare("SELECT count(*) FROM accounts WHERE userName LIKE :userName");
+		$query = $db->prepare("SELECT count(*) FROM accounts WHERE userName = :userName");
 		$query->execute([':userName' => $username]);
 		$registred_users = $query->fetchColumn();
 		if($registred_users > 0){
@@ -120,7 +120,7 @@ if(!empty($_POST["username"]) AND !empty($_POST["email"]) AND !empty($_POST["rep
 				</div>'));
 				}else{
 				if($mailEnabled) {
-					$checkMail = $db->prepare("SELECT count(*) FROM accounts WHERE email LIKE :mail");
+					$checkMail = $db->prepare("SELECT count(*) FROM accounts WHERE email = :mail");
 					$checkMail->execute([':mail' => $email]);
 					$checkMail = $checkMail->fetchColumn();
 					if($checkMail > 0) exit($dl->printSong('<div class="form">
