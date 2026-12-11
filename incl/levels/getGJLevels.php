@@ -38,6 +38,7 @@ if(isset($_POST["original"]) && $_POST["original"] == 1) $params[] = "original =
 if(isset($_POST["coins"]) && $_POST["coins"] == 1) $params[] = "starCoins = 1 AND NOT levels.coins = 0";
 if((isset($_POST["uncompleted"]) || isset($_POST["onlyCompleted"])) && ($_POST["uncompleted"] == 1 || $_POST["onlyCompleted"] == 1)) {
 	$completedLevels = ExploitPatch::numbercolon($_POST["completedLevels"]);
+	if(!preg_match('/^-?\d+(,-?\d+)*$/', $completedLevels)) $completedLevels = 0;
 	$params[] = ($_POST['uncompleted'] == 1 ? 'NOT ' : '')."levelID IN ($completedLevels)";
 }
 if(isset($_POST["song"]) && $_POST["song"] > 0) {
@@ -57,12 +58,13 @@ if(isset($_POST["gauntlet"]) && $_POST["gauntlet"] != 0) {
 	$query = $db->prepare("SELECT * FROM gauntlets WHERE ID = :gauntlet");
 	$query->execute([':gauntlet' => $gauntlet]);
 	$actualgauntlet = $query->fetch();
+	if(!$actualgauntlet) exit("-1");
 	$str = $actualgauntlet["level1"].",".$actualgauntlet["level2"].",".$actualgauntlet["level3"].",".$actualgauntlet["level4"].",".$actualgauntlet["level5"];
 	$params[] = "levelID IN ($str)";
 	$type = -1;
 }
-$len = ExploitPatch::numbercolon($_POST["len"]) ?: '-';
-if($len != "-" AND !empty($len)) $params[] = "levelLength IN ($len)";
+$len = isset($_POST["len"]) ? ExploitPatch::numbercolon($_POST["len"]) : '-';
+if(preg_match('/^\d+(,\d+)*$/', $len)) $params[] = "levelLength IN ($len)";
 if(isset($_POST["featured"]) && $_POST["featured"] == 1) $epicParams[] = "starFeatured > 0";
 if(isset($_POST["epic"]) && $_POST["epic"] == 1) $epicParams[] = "starEpic = 1";
 if(isset($_POST["mythic"]) && $_POST["mythic"] == 1) $epicParams[] = "starEpic = 2"; // The reason why Mythic and Legendary ratings are swapped because RobTop accidentally swapped them in-game
@@ -102,7 +104,7 @@ switch($diff) {
 	case "-";
 		break;
 	default:
-		if($diff) {
+		if(preg_match('/^\d+(,\d+)*$/', $diff)) {
 			$diff = str_replace(",", "0,", $diff) . "0";
 			$params[] = "starDifficulty IN ($diff) AND starAuto = '0' AND starDemon = '0'";
 		}
@@ -112,6 +114,7 @@ switch($diff) {
 // TODO: the 2 non-friend types that send GJP in 2.11
 if(isset($_POST["str"])) $str = ExploitPatch::charclean($_POST["str"]) ?: '';
 $offset = is_numeric($_POST["page"]) ? ExploitPatch::number($_POST["page"]) . "0" : 0;
+$maxLevels = 10;
 switch($type){
 	case 0: // Search
 	case 15: // Most liked, changed to 15 in GDW for whatever reason
@@ -154,7 +157,7 @@ switch($type){
 	case 10: // Map Packs
 	case 19: // Unknown, but same as Map Packs (on real GD type 10 has star rated filter and 19 doesn't)
 		$order = false;
-		$params[] = "levelID IN ($str)";
+		$params[] = "levelID IN (".(ExploitPatch::numbercolon($_POST["str"]) ?: 0).")";
 		break;
 	case 11: // Awarded
 		$params[] = "NOT starStars = 0";
@@ -162,12 +165,13 @@ switch($type){
 		break;
 	case 12: // Followed
 		$followed = ExploitPatch::numbercolon($_POST["followed"]);
+		if(!preg_match('/^\d+(,\d+)*$/', $followed)) $followed = 0;
 		$params[] = "users.extID IN ($followed)";
 		break;
 	case 13: // Friends
 		if(!isset($accountID)) $accountID = GJPCheck::getAccountIDOrDie();
 		$peoplearray = $gs->getFriends($accountID);
-		$whereor = implode(",", $peoplearray);
+		$whereor = implode(",", $peoplearray) ?: 0;
 		$params[] = "users.extID IN ($whereor)";
 		break;
 	case 21: // Daily safe
@@ -189,6 +193,13 @@ switch($type){
 		$listLevels = $gs->getListLevels($str);
 		$params = array("levelID IN (".(ExploitPatch::numbercolon($listLevels) ?: 0).")");
   break;
+	case 26: // Local list levels
+		$maxLevels = 100;
+		$order = false;
+		$localLevels = ExploitPatch::numbercolon($_POST["str"]);
+		if(!preg_match('/^\d+(,\d+)*$/', $localLevels)) $localLevels = 0;
+		$params[] = "levelID IN ($localLevels)";
+		break;
 	case 27: // Sent levels
 		$suggestColumn = ", s.max_timestamp";
 		$suggestJoin = "LEFT JOIN (SELECT suggestLevelId, MAX(timestamp) as max_timestamp FROM suggest GROUP BY suggestLevelId) s ON levels.levelID = s.suggestLevelId";
@@ -220,7 +231,7 @@ $querybase = "FROM levels LEFT JOIN songs ON levels.songID = songs.ID LEFT JOIN 
 if(!empty($params)) $querybase .= " WHERE (" . implode(" ) AND ( ", $params) . ")";
 $query = "SELECT levels.*, songs.ID, songs.name, songs.authorID, songs.authorName, songs.size, songs.isDisabled, songs.download, users.userName, users.extID, users.clan$suggestColumn$timelyColumn $querybase";
 if($order) $query .= "ORDER BY $order ".($ordergauntlet ? 'ASC' : 'DESC');
-$query .= " LIMIT 10 OFFSET $offset";
+$query .= " LIMIT $maxLevels OFFSET $offset";
 $countquery = "SELECT count(*) $querybase";
 $query = $db->prepare($query);
 $query->execute();
@@ -256,7 +267,7 @@ $userstring = substr($userstring, 0, -1);
 $songsstring = substr($songsstring, 0, -3);
 echo $lvlstring."#".$userstring;
 if($gameVersion > 18) echo "#".$songsstring;
-echo "#".$totallvlcount.":".$offset.":10";
+echo "#".$totallvlcount.":".$offset.":".$maxLevels;
 echo "#";
 echo GenerateHash::genMulti($lvlsmultistring);
 ?>

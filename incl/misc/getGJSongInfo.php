@@ -9,7 +9,8 @@ require "../../config/proxy.php";
 if(empty($_POST["songID"])){
 	exit("-1");
 }
-$songid = ExploitPatch::remove($_POST["songID"]);
+$songid = ExploitPatch::number($_POST["songID"]);
+if($songid === "") exit("-1");
 $query3=$db->prepare("SELECT ID,name,authorID,authorName,size,isDisabled,download FROM songs WHERE ID = :songid LIMIT 1");
 $query3->execute([':songid' => $songid]);
 $librarySong = $gs->getLibrarySongInfo($songid);
@@ -22,6 +23,7 @@ if($query3->rowCount() == 0 && !$librarySong) {
 			'header'  => "Content-type: application/x-www-form-urlencoded\r\n",
 			'method'  => 'POST',
 			'content' => http_build_query($data),
+			'timeout' => 5,
 		),
 	);
 	$context  = stream_context_create($options);
@@ -59,6 +61,8 @@ if($query3->rowCount() == 0 && !$librarySong) {
 		if(!empty($auth)) curl_setopt($ch, CURLOPT_PROXYUSERPWD, $auth); 
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+		curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 5);
 		curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 		$result = curl_exec($ch);
 		curl_close($ch);
@@ -73,8 +77,11 @@ if($query3->rowCount() == 0 && !$librarySong) {
 			}
 			if(!empty($auth)) curl_setopt($ch, CURLOPT_PROXYUSERPWD, $auth); 
 			curl_setopt($ch, CURLOPT_URL, "https://www.newgrounds.com/audio/listen/".$songid); 
-			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1); 
-			$songinfo = curl_exec($ch); 
+			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+			curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+			curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+			curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+			$songinfo = curl_exec($ch);
 			curl_close($ch);
 			if(empty(explode('"url":"', $songinfo)[1])){
 				exit("-1");

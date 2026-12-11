@@ -48,7 +48,7 @@ switch($diff){
 	case "-";
 		break;
 	default:
-		if($diff){
+		if(preg_match('/^-?\d+(,-?\d+)*$/', $diff)){
 			$params[] = "starDifficulty IN ($diff)";
 		}
 		break;
@@ -105,13 +105,13 @@ switch($type){
 		break;
 	case 12: //FOLLOWED
 		$followed = ExploitPatch::numbercolon($_POST["followed"]);
-		if(empty($followed)) $followed = 0; // No SQL syntax error today
+		if(!preg_match('/^\d+(,\d+)*$/', $followed)) $followed = 0; // No SQL syntax error today
 		$params[] = "lists.accountID IN ($followed)";
 		break;
 	case 13: //FRIENDS
 		$accountID = GJPCheck::getAccountIDOrDie();
 		$peoplearray = $gs->getFriends($accountID);
-		$whereor = implode(",", $peoplearray);
+		$whereor = implode(",", $peoplearray) ?: 0;
 		$params[] = "lists.accountID IN ($whereor)";
 		break;
 	case 7: // MAGIC

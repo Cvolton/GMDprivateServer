@@ -9,6 +9,7 @@ if(isset($_POST['messageID'])){$messageID = ExploitPatch::remove($_POST["message
 $accountID = GJPCheck::getAccountIDOrDie();
 if(isset($_POST['messages'])){
 	$messages = ExploitPatch::numbercolon($_POST["messages"]);
+	if(!preg_match('/^\d+(,\d+)*$/', $messages)) exit("-1");
 	$query = $db->prepare("UPDATE messages SET isDeleted = 1 WHERE messageID IN (".$messages.") AND (accID = :accountID OR toAccountID = :accountID) LIMIT 10");
 	$query->execute([':accountID' => $accountID]);
 	echo "1";

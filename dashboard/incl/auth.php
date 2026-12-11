@@ -16,10 +16,13 @@ class au {
         $auth = $query->fetch();
         if($_COOKIE["auth"] != $auth["auth"]) $_SESSION["accountID"] = 0;
     } else {
-        $query = $db->prepare("SELECT accountID FROM accounts WHERE auth = :id AND auth != ''");
+        $query = $db->prepare("SELECT accountID FROM accounts WHERE auth = :id AND auth NOT IN ('', 'none')");
         $query->execute([':id' => $_COOKIE["auth"]]);
         $auth = $query->fetch();
-        if(!empty($auth) AND $_COOKIE["auth"] != 'none') $_SESSION["accountID"] = $auth["accountID"];
+        if(!empty($auth)) {
+            if(session_status() === PHP_SESSION_ACTIVE) session_regenerate_id(true);
+            $_SESSION["accountID"] = $auth["accountID"];
+        }
     }
 	return true;
   }

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/connection.php";
 require "../".$dbPath."config/dashboard.php";
@@ -46,7 +46,7 @@ function generate_timezone_list()
         $offset_prefix = $offset < 0 ? '-' : '+';
         $offset_formatted = gmdate( 'H:i', abs($offset) );
 
-        $pretty_offset = "UTC${offset_prefix}${offset_formatted}";
+        $pretty_offset = "UTC{$offset_prefix}{$offset_formatted}";
 
         $timezone_list .= '<option value="'.$timezone.'">('.$pretty_offset.') '.$timezone.'</option>';
     }

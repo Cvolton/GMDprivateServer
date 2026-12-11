@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/connection.php";
 require "../".$dbPath."config/misc.php";
@@ -175,7 +175,7 @@ if(!empty($_POST["levelName"]) && !empty($_POST["levelAuthor"])) {
 	</div>', 'browse');
 } else {
 	$levelName = $level['levelName'];
-	$levelDesc = ExploitPatch::url_base64_decode($level['levelDesc']);
+	$levelDesc = htmlspecialchars(ExploitPatch::url_base64_decode($level['levelDesc']), ENT_QUOTES);
 	$levelAuthor = $level['extID'];
 	$dl->printSong('<div class="form">
     <h1>' . $dl->getLocalizedString("manageLevel") . '</h1>

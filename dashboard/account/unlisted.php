@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require "../../incl/lib/connection.php";
 require "../incl/dashboardLib.php";
 $dl = new dashboardLib();
@@ -11,8 +11,8 @@ if(!isset($_SESSION["accountID"]) OR $_SESSION["accountID"] == 0){
 	exit();
 }
 if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND $_GET["page"] > 0){
-	$page = ($_GET["page"] - 1) * 10;
-	$actualpage = $_GET["page"];
+	$actualpage = max(1, (int)$_GET["page"]);
+	$page = ($actualpage - 1) * 10;
 }else{
 	$page = 0;
 	$actualpage = 1;

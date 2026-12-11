@@ -30,7 +30,7 @@ if($query->rowCount() == 0) {
 	} else $creatorAccID = 0;
 	if($creatorAccID == $accountID || $gs->checkPermission($accountID, "actionDeleteComment") == 1) {
 		$query = $db->prepare("DELETE FROM comments WHERE commentID = :commentID AND cType = :cType LIMIT 1");
-		if($query->execute([':commentID' => $commentID, ':cType' => $cType])) $gs->logAction(...); // unchanged
+		if($query->execute([':commentID' => $commentID, ':cType' => $cType])) $gs->logAction($accountID, 13, $getCommentData['userName'], $getCommentData['comment'], $accountID, $commentID, ($getCommentData['likes'] - $getCommentData['dislikes']), $getCommentData['levelID']);
 	}
 } else $gs->logAction($accountID, 13, $getCommentData['userName'], $getCommentData['comment'], $accountID, $commentID, ($getCommentData['likes'] - $getCommentData['dislikes']), $getCommentData['levelID']);
 echo "1";

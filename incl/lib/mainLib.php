@@ -347,7 +347,7 @@ class mainLib {
 	}
 	public function getAccountIDFromName($userName) {
 		require __DIR__ . "/connection.php";
-		$query = $db->prepare("SELECT accountID FROM accounts WHERE userName LIKE :usr");
+		$query = $db->prepare("SELECT accountID FROM accounts WHERE userName = :usr");
 		$query->execute([':usr' => $userName]);
 		if ($query->rowCount() > 0) {
 			$accountID = $query->fetchColumn();
@@ -699,7 +699,7 @@ class mainLib {
 		if (isset($_SERVER['HTTP_CF_CONNECTING_IP']) && $this->isCloudFlareIP($_SERVER['REMOTE_ADDR'])) //CLOUDFLARE REVERSE PROXY SUPPORT
   			return $_SERVER['HTTP_CF_CONNECTING_IP'];
 		if(isset($_SERVER['HTTP_X_FORWARDED_FOR']) && ipInRange::ipv4_in_range($_SERVER['REMOTE_ADDR'], '127.0.0.0/8')) //LOCALHOST REVERSE PROXY SUPPORT (7m.pl)
-			return $_SERVER['HTTP_X_FORWARDED_FOR'];
+			return trim(substr(strrchr(','.$_SERVER['HTTP_X_FORWARDED_FOR'], ','), 1));
 		return $_SERVER['REMOTE_ADDR'];
 	}
 	public function checkModIPPermission($permission){
@@ -772,6 +772,12 @@ class mainLib {
 		$query = $db->prepare("SELECT count(*) FROM friendships WHERE person1 = :accountID AND person2 = :targetAccountID OR person1 = :targetAccountID AND person2 = :accountID");
 		$query->execute([':accountID' => $accountID, ':targetAccountID' => $targetAccountID]);
 		return $query->fetchColumn() > 0;
+	}
+	public function getPriority($accountID) {
+		require __DIR__ . "/connection.php";
+		$isAdmin = $db->prepare("SELECT isAdmin FROM accounts WHERE accountID = :accountID");
+		$isAdmin->execute([':accountID' => $accountID]);
+		return $isAdmin->fetchColumn() == 1 ? 99999999 : $this->getMaxValuePermission($accountID, 'priority');
 	}
 	public function getMaxValuePermission($accountID, $permission){
 		if(!is_numeric($accountID)) return false;
@@ -911,20 +917,33 @@ class mainLib {
 			return "-2";
 		}
 	}
+	public function getPublicResolve($url) {
+		// Returns a CURLOPT_RESOLVE pin if $url points to a public IPv4 address, so user-supplied URLs can't reach the local network
+		if(!preg_match('~^(https?)://([A-Za-z0-9.-]+)(?::([0-9]{1,5}))?(?:[/?#]|$)~i', $url, $match)) return false;
+		$ip = gethostbyname($match[2]);
+		if(!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return false;
+		if((ip2long($ip) & 0xFFC00000) == ip2long('100.64.0.0')) return false;
+		$port = !empty($match[3]) ? $match[3] : (strtolower($match[1]) == 'https' ? 443 : 80);
+		return [$match[2].':'.$port.':'.$ip];
+	}
 	public function getFileInfo($url){
-		$ch = curl_init($url);
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-		curl_setopt($ch, CURLOPT_HEADER, TRUE);
-		//curl_setopt($ch, CURLOPT_NOBODY, TRUE);
-		curl_setopt($ch, CURLOPT_FOLLOWLOCATION, TRUE);
-		curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
-		curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
-		$data = curl_exec($ch);
-		$size = curl_getinfo($ch, CURLINFO_CONTENT_LENGTH_DOWNLOAD);
-		$mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-		//$status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-		curl_close($ch);
-		return ['size' => $size, 'type' => $mime];
+		for($redirects = 0; $redirects < 5; $redirects++) {
+			$resolve = $this->getPublicResolve($url);
+			if(!$resolve) break;
+			$ch = curl_init($url);
+			curl_setopt($ch, CURLOPT_RESOLVE, $resolve);
+			curl_setopt($ch, CURLOPT_WRITEFUNCTION, function() { return 0; }); // Only the headers are needed, stop before the body
+			curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+			curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+			curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+			curl_exec($ch);
+			$size = curl_getinfo($ch, CURLINFO_CONTENT_LENGTH_DOWNLOAD);
+			$mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+			$url = curl_getinfo($ch, CURLINFO_REDIRECT_URL);
+			curl_close($ch);
+			if(!$url) return ['size' => $size, 'type' => $mime];
+		}
+		return ['size' => 0, 'type' => ''];
 	}
 	public function suggestLevel($accountID, $levelID, $difficulty, $stars, $feat, $auto, $demon) {
 		if(!is_numeric($accountID)) return false;
@@ -3473,34 +3492,26 @@ class mainLib {
 			$m->Password = $mailpass;
 			$m->Port = $mailport;
 			if($mailtype) $m->SMTPSecure = $mailtype;
-			else {
-				$m->SMTPSecure = 'tls';
-				$m->SMTPOptions = array(
-					'ssl' => array(
-						'verify_peer' => false,
-						'verify_peer_name' => false,
-						'allow_self_signed' => true
-					)
-				);
-			}
+			else $m->SMTPSecure = 'tls';
 			$m->setFrom($yourmail, $gdps);
 			$m->addAddress($mail, $user);
 			$m->isHTML(true);
+			$host = $mailLinkHost ?: $_SERVER["HTTP_HOST"];
 			if(!$isForgotPass) {
-				$string = $this->randomString(4);
+				$string = bin2hex(random_bytes(16));
 				$query = $db->prepare("UPDATE accounts SET mail = :mail WHERE userName = :user");
 				$query->execute([':mail' => $string, ':user' => $user]);
 				$m->Subject = 'Confirm link';
 				$m->Body = '<h1 align=center>Hello, <b>'.$user.'</b>!</h1><br>
 				<h2 align=center>It seems, that you wanna register new account in <b>'.$gdps.'</b></h2><br>
 				<h2 align=center>Here is your link!</h2><br>
-				<h1 align=center>'.dirname('https://'.$_SERVER["HTTP_HOST"].$_SERVER['REQUEST_URI']).'/activate.php?mail='.$string.'</h1>';
+				<h1 align=center>'.dirname('https://'.$host.$_SERVER['REQUEST_URI']).'/activate.php?mail='.$string.'</h1>';
 			} else {
 				$m->Subject = 'Forgot password?';
 				$m->Body = '<h1 align=center>Hello, <b>'.$user.'</b>!</h1><br>
 				<h2 align=center>It seems, that you forgot your password in <b>'.$gdps.'</b>...</h2><br>
 				<h2 align=center>Here is your link!</h2><br>
-				<h1 align=center>https://'.$_SERVER["HTTP_HOST"].$_SERVER['REQUEST_URI'].'?code='.$isForgotPass.'</h1>';
+				<h1 align=center>https://'.$host.$_SERVER['REQUEST_URI'].'?code='.$isForgotPass.'</h1>';
 			}
 			return $m->send();
 		}

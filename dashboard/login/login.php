@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/connection.php";
 require "../".$dbPath."config/security.php";
@@ -85,6 +85,7 @@ if(isset($_POST["userName"]) && isset($_POST["password"])) {
 		</div>'));
 	}
 	$accountID = $gs->getAccountIDFromName($userName);
+	session_regenerate_id(true);
   	$_SESSION["accountID"] = $accountID;
 	$gs->logAction($accountID, 2);
   	$query = $db->prepare("SELECT auth FROM accounts WHERE accountID = :id");
@@ -94,8 +95,8 @@ if(isset($_POST["userName"]) && isset($_POST["password"])) {
           $auth = $gs->randomString(8);
           $query = $db->prepare("UPDATE accounts SET auth = :auth WHERE accountID = :id");
           $query->execute([':auth' => $auth, ':id' => $accountID]);
-		  setcookie('auth', $auth, 2147483647, '/', '', true, true);
-    } else setcookie('auth', $auth["auth"], 2147483647, '/', '', true, true);
+		  setcookie('auth', $auth, ['expires' => 2147483647, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+    } else setcookie('auth', $auth["auth"], ['expires' => 2147483647, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 	if(!empty($_SERVER["HTTP_REFERER"])) header('Location: '.$_SERVER["HTTP_REFERER"]);
 	else header('Location: ../');
 } else {

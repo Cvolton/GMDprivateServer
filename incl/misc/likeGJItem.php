@@ -43,6 +43,8 @@ switch($type){
 		$table = "soundpacks";
 		$column = "soundID";
 		break;
+	default:
+		exit("-1");
 }
 
 $query=$db->prepare("SELECT likes FROM $table WHERE $column = :itemID LIMIT 1");

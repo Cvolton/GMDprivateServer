@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/connection.php";
 require "../".$dbPath."config/dashboard.php";
@@ -9,8 +9,8 @@ $gs = new mainLib();
 $dl = new dashboardLib();
 $dl->title($dl->getLocalizedString("modActionsList"));
 if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND $_GET["page"] > 0) {
-	$page = ($_GET["page"] - 1) * 10;
-	$actualpage = $_GET["page"];
+	$actualpage = max(1, (int)$_GET["page"]);
+	$page = ($actualpage - 1) * 10;
 } else {
 	$page = 0;
 	$actualpage = 1;
@@ -22,7 +22,7 @@ if(!isset($_GET["who"])) $_GET["who"] = "";
 $srcbtn = "";
 $pagelol = explode("/", $_SERVER["REQUEST_URI"]);
 $pagelol = $pagelol[count($pagelol)-2]."/".$pagelol[count($pagelol)-1];
-$pagelol = explode("?", $pagelol)[0];
+$pagelol = htmlspecialchars(addslashes(explode("?", $pagelol)[0]), ENT_QUOTES);
 $seltype = !empty($_GET["type"]) ? ExploitPatch::number($_GET["type"]) : 0; 
 $selname = !empty($_GET["who"]) ? ExploitPatch::number($_GET["who"]) : 0;
 if(!empty($_GET["type"]) OR !empty($_GET["who"])) {
@@ -100,7 +100,7 @@ foreach($result as &$action) {
 			$value2 = $gs->getLevelName($value3);
 			break;
 		case 13:
-			$value = ExploitPatch::url_base64_decode($value);
+			$value = htmlspecialchars(ExploitPatch::url_base64_decode($value));
 			break;
 		case 15:
 			$value = $gs->getAccountName($value);
@@ -198,7 +198,7 @@ foreach($result as &$action) {
 			$value2 = $gs->getAccountName($action['value']);
 			break;
 		case 37:
-			$value = ExploitPatch::url_base64_decode($action['value']);
+			$value = htmlspecialchars(ExploitPatch::url_base64_decode($action['value']));
 			$value2 = $gs->getListName($action["value3"]);
 			break;
 		case 39:
@@ -282,7 +282,7 @@ $pagel = '<div class="form new-form">
 		'.$members.'
 	</div></div><form method="get" name="searchform" class="form__inner">
 	<div class="field" style="display:flex">
-		<select id="sel1" style="border-top-right-radius: 0;margin:0;border-bottom-right-radius: 0;" name="type" value="'.$_GET["type"].'" placeholder="'.$dl->getLocalizedString("search").'">
+		<select id="sel1" style="border-top-right-radius: 0;margin:0;border-bottom-right-radius: 0;" name="type" value="'.htmlspecialchars($_GET["type"], ENT_QUOTES).'" placeholder="'.$dl->getLocalizedString("search").'">
 		    <option value="0">'.$dl->getLocalizedString("everyActions").'</option>
 			<option value="1">'.$dl->getLocalizedString("modAction1").' (1)</option>
 			<option value="2">'.$dl->getLocalizedString("modAction2").' (2)</option>
@@ -329,7 +329,7 @@ $pagel = '<div class="form new-form">
          	<option value="43">'.$dl->getLocalizedString("modAction43").' (43)</option>
          	<option value="44">'.$dl->getLocalizedString("modAction44").' (44)</option>
 		</select>
-		<select id="sel2" style="border-radius: 0;margin:0;width:35%" name="who" value="'.$_GET["who"].'" placeholder="'.$dl->getLocalizedString("search").'">
+		<select id="sel2" style="border-radius: 0;margin:0;width:35%" name="who" value="'.htmlspecialchars($_GET["who"], ENT_QUOTES).'" placeholder="'.$dl->getLocalizedString("search").'">
 			<option value="0">'.$dl->getLocalizedString("everyMod").'</option>
 			'.$options.'
 		</select>

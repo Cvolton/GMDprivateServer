@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/Captcha.php";
 require "../".$dbPath."incl/lib/connection.php";
@@ -82,7 +82,7 @@ if(!empty($_POST["packName"])) {
 	$gs->sendLogsMapPackChangeWebhook($packID, $_SESSION['accountID']);
 	$query = $db->prepare("INSERT INTO modactions  (type, value, timestamp, account, value2, value3, value4, value7) VALUES ('17',:value,:timestamp,:account,:levels, :stars, :coins, :rgb)");
 	$query->execute([':value' => $name, ':timestamp' => time(), ':account' => $accountID, ':levels' => $levels, ':stars' => $stars, ':coins' => $coins, ':rgb' => $color]);
-	$success = $dl->getLocalizedString("packCreateSuccess").' <b style="color:'.$_POST["color"].'">'.$name."</b>!";
+	$success = $dl->getLocalizedString("packCreateSuccess").' <b style="color:'.htmlspecialchars($_POST["color"], ENT_QUOTES).'">'.$name."</b>!";
 	$dl->printSong('<div class="form">
     <h1>'.$dl->getLocalizedString("packCreateTitle").'</h1>
     <form class="form__inner" method="post" action="">

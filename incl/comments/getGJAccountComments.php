@@ -7,7 +7,7 @@ require_once "../../config/misc.php";
 $gs = new mainLib();
 $commentstring = "";
 $accountid = ExploitPatch::number($_POST["accountID"]);
-$page = ExploitPatch::number($_POST["page"]);
+$page = (int)ExploitPatch::number($_POST["page"]);
 $commentpage = $page*10;
 $userID = $gs->getUserID($accountid);
 $query = "SELECT comment, userID, likes, isSpam, commentID, timestamp FROM acccomments WHERE userID = :userID ORDER BY timeStamp DESC LIMIT 10 OFFSET $commentpage";

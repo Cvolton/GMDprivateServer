@@ -17,6 +17,8 @@
 		'ssl' - Use SSL encryption for sending mails
 		false - Don't encrypt mails
 	$yourmail - This is what will player see as mail sender, often should be same as $mailuser
+	$mailLinkHost - Your server's domain (e.g. 'gdps.example.com'), used in links inside mails
+		If empty, the domain from the request is used, which anyone can fake to steal password reset links
 	
 	Note: you can use your Gmail or other mail services for this, though you need to find tutorial yourself
 */
@@ -28,4 +30,5 @@ $mailuser = 'noreply@example.com';
 $mailpass = 'password';
 $mailtype = false;
 $yourmail = 'noreply@example.com';
+$mailLinkHost = '';
 ?>

@@ -24,7 +24,7 @@ if(isset($_POST["userName"]) AND isset($_POST["password"])){
   	$query = $db->prepare("SELECT auth FROM accounts WHERE accountID = :accountID");
   	$query->execute([':accountID' => $accountID]);
   	$auth = $query->fetchColumn();
-    if($auth == 'none') {
+    if(empty($auth) || $auth == 'none') {
           $auth = $gs->randomString(8);
           $query = $db->prepare("UPDATE accounts SET auth = :auth WHERE accountID = :accountID");
           $query->execute([':auth' => $auth, ':accountID' => $accountID]);

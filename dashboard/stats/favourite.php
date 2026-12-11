@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
+checkSameOrigin();
 require '../incl/dashboardLib.php';
 require '../'.$dbPath.'incl/lib/connection.php';
 require '../'.$dbPath.'incl/lib/exploitPatch.php';

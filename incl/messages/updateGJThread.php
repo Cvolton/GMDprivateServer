@@ -23,6 +23,7 @@ switch($mode) {
 		
 		break;
 	case 4:
+		if($thread["isDMThread"] || !in_array($accountID, explode(",", $thread["threadMembers"]))) break;
 		$value = ExploitPatch::numbercolon($value);
 		
 		$inviteMembers = $gs->inviteMembersToThread($accountID, $threadID, $value);

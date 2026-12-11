@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/connection.php";
 require "../".$dbPath."config/dashboard.php";
@@ -17,8 +17,8 @@ if(!isset($_SESSION["accountID"]) || $_SESSION["accountID"] == 0) exit($dl->prin
     </form>
 </div>', 'account'));
 if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND $_GET["page"] > 0){
-	$page = ($_GET["page"] - 1) * 10;
-	$actualpage = $_GET["page"];
+	$actualpage = max(1, (int)$_GET["page"]);
+	$page = ($actualpage - 1) * 10;
 } else {
 	$page = 0;
 	$actualpage = 1;
@@ -29,7 +29,7 @@ if(!isset($_GET["ng"])) $_GET["ng"] = "";
 $srcbtn = $levels = "";
 $pagelol = explode("/", $_SERVER["REQUEST_URI"]);
 $pagelol = $pagelol[count($pagelol)-2]."/".$pagelol[count($pagelol)-1];
-$pagelol = explode("?", $pagelol)[0];
+$pagelol = htmlspecialchars(addslashes(explode("?", $pagelol)[0]), ENT_QUOTES);
 $x = 1;
 $packtable = "";
 $query = $db->prepare("SELECT * FROM lists WHERE unlisted != 0 AND accountID = :accID ORDER BY listID DESC LIMIT 10 OFFSET $page");

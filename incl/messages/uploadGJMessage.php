@@ -31,9 +31,15 @@ $checkExistence = $db->prepare("SELECT count(*) FROM accounts WHERE accountID = 
 $checkExistence->execute([':toAccountID' => $toAccountID]);
 if(!$checkExistence->fetchColumn()) exit('-1');
 
-$blocked = $db->query("SELECT ID FROM `blocks` WHERE person1 = $toAccountID AND person2 = $accID")->fetchAll(PDO::FETCH_COLUMN);
-$mSOnly = $db->query("SELECT mS FROM `accounts` WHERE accountID = $toAccountID AND mS > 0")->fetchAll(PDO::FETCH_COLUMN);
-$friend = $db->query("SELECT ID FROM `friendships` WHERE (person1 = $accID AND person2 = $toAccountID) || (person2 = $accID AND person1 = $toAccountID)")->fetchAll(PDO::FETCH_COLUMN);
+$blocked = $db->prepare("SELECT ID FROM `blocks` WHERE person1 = :toAccountID AND person2 = :accID");
+$blocked->execute([':toAccountID' => $toAccountID, ':accID' => $accID]);
+$blocked = $blocked->fetchAll(PDO::FETCH_COLUMN);
+$mSOnly = $db->prepare("SELECT mS FROM `accounts` WHERE accountID = :toAccountID AND mS > 0");
+$mSOnly->execute([':toAccountID' => $toAccountID]);
+$mSOnly = $mSOnly->fetchAll(PDO::FETCH_COLUMN);
+$friend = $db->prepare("SELECT ID FROM `friendships` WHERE (person1 = :accID AND person2 = :toAccountID) || (person2 = :accID AND person1 = :toAccountID)");
+$friend->execute([':accID' => $accID, ':toAccountID' => $toAccountID]);
+$friend = $friend->fetchAll(PDO::FETCH_COLUMN);
 
 $query = $db->prepare("INSERT INTO messages (subject, body, accID, userID, userName, toAccountID, secret, timestamp)
 VALUES (:subject, :body, :accID, :userID, :userName, :toAccountID, :secret, :uploadDate)");

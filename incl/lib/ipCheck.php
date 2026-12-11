@@ -53,7 +53,7 @@ class ipCheck {
 		if (isset($_SERVER['HTTP_CF_CONNECTING_IP']) && $this->isCloudFlareIP($_SERVER['REMOTE_ADDR'])) //CLOUDFLARE REVERSE PROXY SUPPORT
   			return $_SERVER['HTTP_CF_CONNECTING_IP'];
 		if(isset($_SERVER['HTTP_X_FORWARDED_FOR']) && $this->ipv4inrange($_SERVER['REMOTE_ADDR'], '127.0.0.0/8')) //LOCALHOST REVERSE PROXY SUPPORT (7m.pl)
-			return $_SERVER['HTTP_X_FORWARDED_FOR'];
+			return trim(substr(strrchr(','.$_SERVER['HTTP_X_FORWARDED_FOR'], ','), 1));
 		if(isset($_SERVER['HTTP_X_FORWARDED_FOR']) && $_SERVER['REMOTE_ADDR'] == "10.0.1.10") // 141412 PROXY SUPPORT FUCK YOU HESTIA
 			return explode(",", $_SERVER['HTTP_X_FORWARDED_FOR'])[0]; // fuck my life
 		return $_SERVER['REMOTE_ADDR'];

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require '../incl/dashboardLib.php';
 require '../'.$dbPath.'incl/lib/connection.php';
 require '../'.$dbPath.'incl/lib/exploitPatch.php';
@@ -9,6 +9,7 @@ $id = ExploitPatch::number($_GET["id"]);
 $gs = new mainLib();
 if(!empty($id)) {
 	if(!empty($_GET["l1"]) AND !empty($_GET["l2"]) AND !empty($_GET["l3"]) AND !empty($_GET["l4"]) AND !empty($_GET["l5"]) AND $gs->checkPermission($_SESSION["accountID"], 'dashboardGauntletCreate')) {
+		checkSameOrigin();
 		if(!Captcha::validateCaptcha()) {
 			exit(json_encode(['success' => false]));
 		}

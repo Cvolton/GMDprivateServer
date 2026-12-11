@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require_once "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/Captcha.php";
 require "../".$dbPath."incl/lib/connection.php";
@@ -33,6 +33,13 @@ if(isset($_POST["person"]) && isset($_POST["personType"]) && isset($_POST["banTy
 		$reason = trim(ExploitPatch::rucharclean($_POST["reason"]));
 		$banType = ExploitPatch::number($_POST["banType"]);
 		$expires = !empty($_POST['expires']) ? (new DateTime($_POST['expires']))->getTimestamp() : 2147483647;
+		if(!in_array($personType, ['0', '1', '2'], true) || ($personType != 2 && !ctype_digit($person))) die($dl->printSong('<div class="form">
+			<h1>'.$dl->getLocalizedString("errorGeneric").'</h1>
+			<form class="form__inner" method="post" action="">
+			<p id="dashboard-error-text">'.$dl->getLocalizedString("invalidPost").'</p>
+			<button type="button" onclick="a(\'account/banPerson.php\', true, false, \'GET\')" class="btn-song">'.$dl->getLocalizedString("tryAgainBTN").'</button>
+			</form>
+		</div>', 'mod'));
 		$alsoBanIP = $_POST["alsoBanIP"] == 'on' && $personType != 2;
 		$check = $gs->getBan($person, $personType, $banType);
 		$triedToBanYourself = $getIP = false;
@@ -57,6 +64,15 @@ if(isset($_POST["person"]) && isset($_POST["personType"]) && isset($_POST["banTy
 				if($gs->IPForBan($gs->getIP()) == $gs->IPForBan($person)) $triedToBanYourself = true;
 				break;
 		}
+		$targetAccountID = $personType == 0 ? $person : ($personType == 1 ? $gs->getExtID($person) : 0);
+		$targetPriority = is_numeric($targetAccountID) ? $gs->getPriority($targetAccountID) : 0;
+		if($targetPriority > 0 && $targetPriority >= $gs->getPriority($_SESSION['accountID'])) die($dl->printSong('<div class="form">
+			<h1>'.$dl->getLocalizedString("errorGeneric").'</h1>
+			<form class="form__inner" method="post" action="">
+			<p id="dashboard-error-text">'.$dl->getLocalizedString("noPermission").'</p>
+			<button type="button" onclick="a(\'account/banPerson.php\', true, false, \'GET\')" class="btn-song">'.$dl->getLocalizedString("tryAgainBTN").'</button>
+			</form>
+		</div>', 'mod'));
 		if($triedToBanYourself) die($dl->printSong('<div class="form">
 			<h1>'.$dl->getLocalizedString("errorGeneric").'</h1>
 			<form class="form__inner" method="post" action="">

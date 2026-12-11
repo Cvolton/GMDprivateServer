@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/connection.php";
 require_once "../".$dbPath."incl/lib/mainLib.php";
@@ -16,15 +16,15 @@ if(!isset($_SESSION["accountID"]) || $_SESSION["accountID"] == 0) die($dl->print
     </form>
 </div>', 'account'));
 if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND $_GET["page"] > 0) {
-	$page = ($_GET["page"] - 1) * 10;
-	$actualpage = $_GET["page"];
+	$actualpage = max(1, (int)$_GET["page"]);
+	$page = ($actualpage - 1) * 10;
 } else {
 	$page = 0;
 	$actualpage = 1;
 }
 $pagelol = explode("/", $_SERVER["REQUEST_URI"]);
 $pagelol = $pagelol[count($pagelol)-2]."/".$pagelol[count($pagelol)-1];
-$pagelol = explode("?", $pagelol)[0];
+$pagelol = htmlspecialchars(addslashes(explode("?", $pagelol)[0]), ENT_QUOTES);
 $accountID = $_SESSION["accountID"];
 if(!isset($_GET["search"])) $_GET["search"] = "";
 $srcbtn = "";
@@ -74,7 +74,7 @@ $pagel = '<div class="form new-form">
 		'.$songs.'
 	</div></div><form name="searchform" class="form__inner">
 	<div class="field" style="display:flex">
-		<input id="searchinput" style="border-top-right-radius: 0;border-bottom-right-radius: 0;" type="text" name="search" value="'.$_GET["search"].'" placeholder="'.$dl->getLocalizedString("search").'">
+		<input id="searchinput" style="border-top-right-radius: 0;border-bottom-right-radius: 0;" type="text" name="search" value="'.htmlspecialchars($_GET["search"], ENT_QUOTES).'" placeholder="'.$dl->getLocalizedString("search").'">
 		<button id="searchbutton" type="button" onclick="a(\''.$pagelol.'\', true, true, \'GET\', 69)" style="width: 6%;border-top-left-radius:0px !important;border-bottom-left-radius:0px !important" type="submit" class="btn-primary" title="'.$dl->getLocalizedString("search").'"><i class="fa-solid fa-magnifying-glass"></i></button>
 		'.$srcbtn.'
 	</div>

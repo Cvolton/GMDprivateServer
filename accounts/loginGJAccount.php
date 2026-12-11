@@ -20,8 +20,10 @@ if($pass == 1) {
 		$query2 = $db->prepare("SELECT userID FROM users WHERE extID = :udid");
 		$query2->execute([':udid' => $udid]);
 		$usrid2 = $query2->fetchColumn();
-		$query2 = $db->prepare("UPDATE levels SET userID = :userID, extID = :extID WHERE userID = :usrid2");
-		$query2->execute([':userID' => $userID, ':extID' => $accountID, ':usrid2' => $usrid2]);	
+		if($usrid2) {
+			$query2 = $db->prepare("UPDATE levels SET userID = :userID, extID = :extID WHERE userID = :usrid2");
+			$query2->execute([':userID' => $userID, ':extID' => $accountID, ':usrid2' => $usrid2]);
+		}
 	}
 	exit($accountID.",".$userID);
 } elseif($pass == '-1') exit('-12');

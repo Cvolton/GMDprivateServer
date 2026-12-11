@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 error_reporting(E_ALL);
 require '../incl/dashboardLib.php';
 require '../'.$dbPath.'incl/lib/connection.php';
@@ -9,6 +9,7 @@ $id = ExploitPatch::number($_GET["id"]);
 $gs = new mainLib();
 if(!empty($id)) {
 	if(!empty($_GET["name"]) AND !empty($_GET["levels"]) AND !empty($_GET["color"]) AND !empty($_GET["stars"]) AND !empty($_GET["coins"]) AND $gs->checkPermission($_SESSION["accountID"], 'dashboardLevelPackCreate')) {
+		checkSameOrigin();
 		switch(ExploitPatch::number($_GET["stars"])) {
 			case 1:
 				$diff = 0;

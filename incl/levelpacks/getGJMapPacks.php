@@ -5,7 +5,7 @@ require_once "../lib/exploitPatch.php";
 require "../lib/generateHash.php";
 require "../../config/misc.php";
 if(!isset($orderMapPacksByStars)) global $orderMapPacksByStars;
-$page = ExploitPatch::number($_POST["page"]);
+$page = (int)ExploitPatch::number($_POST["page"]);
 $packpage = $page*10;
 $mappackstring = "";
 $lvlsmultistring = [];

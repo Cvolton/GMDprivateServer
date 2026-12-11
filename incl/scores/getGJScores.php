@@ -105,8 +105,8 @@ switch($type) {
 			$query->execute([':accountID' => $accountID]);
 			$user = $query->fetch();
 			$userStat = $user[$leaderboardSortStat];
-			$count = $_POST["count"] ? ExploitPatch::number($_POST["count"]) : 50;
-			$count = floor($count / 2);
+			$count = !empty($_POST["count"]) ? min(max((int)ExploitPatch::number($_POST["count"]), 2), 100) : 50;
+			$count = (int)floor($count / 2);
 			$query = $db->prepare("SELECT A.* FROM (
 				(
 					SELECT * FROM users

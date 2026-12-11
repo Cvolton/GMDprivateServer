@@ -47,7 +47,7 @@ switch($file) {
 		$song = $gs->getLibrarySongInfo($musicID, true);
 		if($song) $url = urldecode($song['download']);
 		else $url = urldecode($gs->getSongInfo($musicID, 'download'));
-		if(empty($url)) header("Location: https://www.newgrounds.com/audio/listen/$musicID");
+		if(empty($url)) $url = "https://www.newgrounds.com/audio/listen/$musicID";
 		header("Location: $url");
 		break;
 }

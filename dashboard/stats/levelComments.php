@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/connection.php";
 $dl = new dashboardLib();
@@ -12,8 +12,8 @@ require "../".$dbPath."config/misc.php";
 $dl->title($dl->getLocalizedString("levelComments"));
 $dl->printFooter('../');
 if(isset($_GET["page"]) AND is_numeric($_GET["page"]) AND $_GET["page"] > 0) {
-	$page = ($_GET["page"] - 1) * 10;
-	$actualpage = $_GET["page"];
+    $actualpage = max(1, (int)$_GET["page"]);
+	$page = ($actualpage - 1) * 10;
 } else {
 	$page = 0;
 	$actualpage = 1;

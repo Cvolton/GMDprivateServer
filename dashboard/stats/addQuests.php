@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 error_reporting(E_ALL);
 require "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/Captcha.php";

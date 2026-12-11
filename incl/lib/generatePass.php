@@ -78,7 +78,7 @@ class GeneratePass {
 
 	public static function isGJP2ValidUsrname($userName, $gjp2) {
 		require __DIR__."/connection.php";
-		$query = $db->prepare("SELECT accountID FROM accounts WHERE userName LIKE :userName");
+		$query = $db->prepare("SELECT accountID FROM accounts WHERE userName = :userName");
 		$query->execute([':userName' => $userName]);
 		if($query->rowCount() == 0) return 0;
 		$result = $query->fetch();
@@ -119,7 +119,7 @@ class GeneratePass {
 
 	public static function isValidUsrname($userName, $pass){
 		require __DIR__."/connection.php";
-		$query = $db->prepare("SELECT accountID FROM accounts WHERE userName LIKE :userName");
+		$query = $db->prepare("SELECT accountID FROM accounts WHERE userName = :userName");
 		$query->execute([':userName' => $userName]);
 		if($query->rowCount() == 0) return 0;
 		$accID = $query->fetchColumn();
@@ -130,7 +130,7 @@ class GeneratePass {
 		require __DIR__."/connection.php";
 		$gs = new mainLib();
 		if(self::tooManyAttemptsFromIP() || empty(trim($auth))) return '-3';
-		$query = $db->prepare("SELECT userName, accountID, isActive FROM accounts WHERE auth = :id");
+		$query = $db->prepare("SELECT userName, accountID, isActive FROM accounts WHERE auth = :id AND auth NOT IN ('', 'none')");
 		$query->execute([':id' => $auth]);
 		$fetch = $query->fetch();
 		if(!$fetch) {

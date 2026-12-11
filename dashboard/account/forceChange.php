@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__."/../incl/session.php";
 require "../incl/dashboardLib.php";
 require "../".$dbPath."incl/lib/connection.php";
 require "../".$dbPath."config/security.php";
@@ -38,10 +38,17 @@ if(!empty($_POST["userID"]) AND !empty($_POST[$type])) {
 			</form>
 		</div>', 'mod'));
 	}
+	$accID = is_numeric($_POST["userID"]) ? ExploitPatch::number($_POST["userID"]) : $gs->getAccountIDFromName($_POST["userID"]);
+	$targetPriority = $gs->getPriority($accID);
+	if(!$accID || ($targetPriority > 0 && $targetPriority >= $gs->getPriority($acc))) exit($dl->printSong('<div class="form">
+	<h1>'.$dl->getLocalizedString("errorGeneric").'</h1>
+	<p id="dashboard-error-text">'.$dl->getLocalizedString("noPermission").'</p>
+	<form class="form__inner" method="post" action=".">
+	<button type="button" onclick="a(\'\')" class="btn-primary">'.$dl->getLocalizedString("Kish!").'</button>
+	</form>
+</div>', 'mod'));
   if(!empty($_POST["Nick"])) {
     $newnick = str_replace(' ', '', ExploitPatch::charclean($_POST["Nick"]));
-    if(!is_numeric($_POST["userID"])) $accID = $gs->getAccountIDFromName($_POST["userID"]); 
-    else $accID = ExploitPatch::number($_POST["userID"]);
     $salt = '';
    	$query = $db->prepare("SELECT count(*) FROM accounts WHERE userName LIKE :userName");
 	$query->execute([':userName' => $newnick]);
@@ -76,14 +83,7 @@ if(!empty($_POST["userID"]) AND !empty($_POST[$type])) {
 	</div>', 'mod'));
   } elseif($type == 'Password') {
 	$newpass = $_POST["Password"]; 
-  	if(is_numeric($_POST["userID"])) {
-		$userName = $gs->getAccountName($_POST["userID"]);
-      	$accID = $_POST["userID"];
-	}
-    else {
-		$userName = ExploitPatch::remove($_POST["userID"]);
-		$accID = $gs->getAccountIDFromName($_POST["userID"]); 
-    }
+	$userName = $gs->getAccountName($accID);
   	$salt = '';
 	$passhash = password_hash($newpass, PASSWORD_DEFAULT);
 	$gjp2 = GeneratePass::GJP2hash($newpass);
@@ -119,7 +119,7 @@ if(!empty($_POST["userID"]) AND !empty($_POST[$type])) {
         <div class="field"><input type="text" name="userID" id="p1" placeholder="'.$dl->getLocalizedString("banUserID").'"></div>
         <div class="field"><input type="'.$type.'" name="'.$type.'" id="p2" placeholder="'.$dl->getLocalizedString("new".$type).'"></div>
 		'.Captcha::displayCaptcha(true).'
-        <button type="button" onclick="a(\'account/forceChange.php\', true, true, \'POST\')" class="btn-primary" id="submit" name="type" value="'.$_POST["type"].'">'.$dl->getLocalizedString("change").'</button>
+        <button type="button" onclick="a(\'account/forceChange.php\', true, true, \'POST\')" class="btn-primary" id="submit" name="type" value="'.htmlspecialchars($_POST["type"], ENT_QUOTES).'">'.$dl->getLocalizedString("change").'</button>
     </form>
 </div>', 'mod');
 }
