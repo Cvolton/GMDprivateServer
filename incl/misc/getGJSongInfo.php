@@ -65,7 +65,6 @@ if($query3->rowCount() == 0 && !$librarySong) {
 		curl_setopt($ch, CURLOPT_TIMEOUT, 5);
 		curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 		$result = curl_exec($ch);
-		curl_close($ch);
 		if(substr_count($result, "1~|~".$songid."~|~2") != 0){
 			$result = explode('#',$result)[2];
 		}else{
@@ -82,7 +81,6 @@ if($query3->rowCount() == 0 && !$librarySong) {
 			curl_setopt($ch, CURLOPT_TIMEOUT, 5);
 			curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 			$songinfo = curl_exec($ch);
-			curl_close($ch);
 			if(empty(explode('"url":"', $songinfo)[1])){
 				exit("-1");
 			}

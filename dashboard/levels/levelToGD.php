@@ -103,7 +103,6 @@ if(!empty($_POST["usertarg"]) AND !empty($_POST["passtarg"]) AND !empty($_POST["
 	curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 	curl_setopt($ch, CURLOPT_USERAGENT, "");
 	$result = curl_exec($ch);
-	curl_close($ch);
 	if($result == "" OR $result == "-1" OR $result == "No no no") {
 		$errorArray = ["" => $dl->getLocalizedString("errorConnection"), '-1' => $dl->getLocalizedString("wrongNickOrPass"), 'No no no' => $dl->getLocalizedString("robtopLol")];
 		$dl->printSong('<div class="form">
@@ -179,7 +178,6 @@ if(!empty($_POST["usertarg"]) AND !empty($_POST["passtarg"]) AND !empty($_POST["
 	curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 	curl_setopt($ch, CURLOPT_USERAGENT, "");
 	$result = curl_exec($ch);
-	curl_close($ch);
 	if($result == "" OR $result == "-1" OR $result == "No no no"){
 		$errorArray = ["" => $dl->getLocalizedString("errorConnection"), '-1' => $dl->getLocalizedString("reuploadFailed"), 'No no no' => $dl->getLocalizedString("robtopLol")];
 		$dl->printSong('<div class="form">

@@ -61,15 +61,15 @@ $stats = [
     ],
     'downloads' => [
         'total' => (int)$stats['downloads'],
-        'average' => (double)($stats['downloads'] / $stats['levels'])
+        'average' => (float)($stats['downloads'] / $stats['levels'])
     ],
     'objects' => [
         'total' => (int)$stats['objects'],
-        'average' => (double)($stats['objects'] / $stats['levels'])
+        'average' => (float)($stats['objects'] / $stats['levels'])
     ],
     'likes' => [
         'total' => (int)$stats['likes'],
-        'average' => (double)($stats['likes'] / $stats['levels'])
+        'average' => (float)($stats['likes'] / $stats['levels'])
     ],
     'comments' => [
         'total' => (int)$stats['totalComments'],
@@ -79,11 +79,11 @@ $stats = [
     ],
     'gained_stars' => [
         'total' => (int)$stats['stars'],
-        'average' => (double)($stats['stars'] / $stats['users'])
+        'average' => (float)($stats['stars'] / $stats['users'])
     ],
     'creator_points' => [
         'total' => (float)$stats['creatorPoints'],
-        'average' => (double)($stats['creatorPoints'] / $stats['users'])
+        'average' => (float)($stats['creatorPoints'] / $stats['users'])
     ],
     'bans' => [
         'total' => (int)$stats['bannedPlayers'],

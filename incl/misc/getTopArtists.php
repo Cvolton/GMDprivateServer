@@ -26,7 +26,6 @@ if($redirect == 1) {
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 	curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 	$robsult = curl_exec($ch);
-	curl_close($ch);
 	echo $robsult;
 } else { 
 	$IPcheck = $db->prepare("SELECT extID FROM users WHERE IP = :ip ORDER BY lastPlayed DESC");

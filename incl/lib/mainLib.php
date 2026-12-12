@@ -495,7 +495,6 @@ class mainLib {
 		curl_setopt($crl, CURLOPT_RETURNTRANSFER, 1);
 		curl_setopt($crl, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 		$response = curl_exec($crl);
-		curl_close($crl);
 		$responseDecode = json_decode($response, true);
 		$channelID = $responseDecode["id"];
 		//sending the msg
@@ -515,7 +514,6 @@ class mainLib {
 		curl_setopt($crl, CURLOPT_RETURNTRANSFER, 1);
 		curl_setopt($crl, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 		$response = curl_exec($crl);
-		curl_close($crl);
 		return $response;
 	}
 	public function getDiscordAcc($discordID){
@@ -531,7 +529,6 @@ class mainLib {
 		curl_setopt($crl, CURLOPT_RETURNTRANSFER, 1);
 		curl_setopt($crl, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 		$response = curl_exec($crl);
-		curl_close($crl);
 		$userinfo = json_decode($response, true);
 		//var_dump($userinfo);
 		if($userinfo["discriminator"] != "0") $userinfo["discriminator"] = '#'.$userinfo["discriminator"];
@@ -940,7 +937,6 @@ class mainLib {
 			$size = curl_getinfo($ch, CURLINFO_CONTENT_LENGTH_DOWNLOAD);
 			$mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
 			$url = curl_getinfo($ch, CURLINFO_REDIRECT_URL);
-			curl_close($ch);
 			if(!$url) return ['size' => $size, 'type' => $mime];
 		}
 		return ['size' => 0, 'type' => ''];
@@ -1046,7 +1042,6 @@ class mainLib {
 				CURLOPT_FOLLOWLOCATION => 1
 			]);
 			$newVersion = (int)curl_exec($curl);
-			curl_close($curl);
 			if($newVersion > $oldVersion[0]) {
 				file_put_contents(__DIR__.'/../../'.$types[$type].'/'.$key.'.txt', $newVersion.', '.time());
 				$download = curl_init($dataUrl.'?token='.$token.'&expires='.$expires.'&dashboard=1');
@@ -1057,7 +1052,6 @@ class mainLib {
 				]);
 				$dat = curl_exec($download);
 				$resultStatus = curl_getinfo($download, CURLINFO_HTTP_CODE);
-				curl_close($download);
 				if($resultStatus == 200) {
 					file_put_contents(__DIR__.'/../../'.$types[$type].'/'.$key.'.dat', $dat);
 					$updatedLib = true;
@@ -3430,7 +3424,6 @@ class mainLib {
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1); 
 		curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json', 'Accept: application/json']);
 		$result = json_decode(curl_exec($ch));
-		curl_close($ch);
 		$url = $result->url;
 		if(!$url) return false;
 		$ch = curl_init($url);

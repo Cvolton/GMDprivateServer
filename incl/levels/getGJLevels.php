@@ -101,7 +101,7 @@ switch($diff) {
 				break;
 		}
 		break;
-	case "-";
+	case "-":
 		break;
 	default:
 		if(preg_match('/^\d+(,\d+)*$/', $diff)) {
