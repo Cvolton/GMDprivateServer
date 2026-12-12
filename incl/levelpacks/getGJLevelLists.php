@@ -45,7 +45,7 @@ switch($diff){
 	case -2:
 		$params[] = "starDifficulty = 5+".$demonFilter;
 		break;
-	case "-";
+	case "-":
 		break;
 	default:
 		if(preg_match('/^-?\d+(,-?\d+)*$/', $diff)){
